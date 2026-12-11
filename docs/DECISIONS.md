@@ -72,3 +72,27 @@ The owner asked to analyse three repos and fold their features into one app. Eac
 21. **Rubric runs sequentially**, falling back from 120B to 20B on a rate limit, to stay inside Groq's free-tier limits.
 22. **Inherited LLM features** use the same Groq settings. Groq accepts `reasoning_effort` only as low/medium/high, so the
     stored setting is `low`.
+
+## Update 2026-12-11 (CareerNexus Phase 2)
+
+23. **LangGraph is deferred; NexusFlow is a native state machine for now.** Every LangGraph release that the 3-day
+    dependency cooldown allows (langgraph 1.2.25 with langgraph-checkpoint-sqlite 3.1.3, langsmith ≤ 0.16.10) pulls in
+    `orjson 3.13.0`, which has four open advisories (PYSEC-2026-4403 to 4406). The fix moved to a new JSON library on
+    2026-12-10, inside the cooldown. Rather than ship known advisories or skip the cooldown, NexusFlow runs a fixed task list
+    with SQLite checkpoints. Its state follows LangGraph's checkpointed-state model, so LangGraph can replace the loop
+    later without changing the API or the stored data. Revisit after 2026-12-14.
+24. **NexusFlow has its own SQLite file** (`data/careernexus/careernexus.db`), so the upstream schema and its migrations
+    stay untouched. Tables are created on first use.
+25. **Job data lives under `/api/v1/career/...`.** `/jobs` and `/applications` already belong to Resume Matcher's
+    job-description store and Kanban tracker; reusing those paths with other ids would be confusing. Runs, approvals,
+    schedules and integration status use the paths from the brief.
+26. **No automatic submission.** The slice ends with an approval of the application package. The user submits, then
+    records it; SUBMITTED needs a confirmation reference. SUBMITTING and APPROVED can't be set by hand.
+27. **Core-mode resumes select, they don't write.** Every line comes from the profile and cites its evidence line. The
+    validator rejects new numbers, dates, skills, unmapped lines and placeholders. AI rewriting will have to pass it too.
+28. **The scheduler is opt-in** (`CAREERNEXUS_SCHEDULER=on`), lives inside the API process and uses a database lease for
+    single-instance. APScheduler 3.11.3 (stable); 4.x is still a pre-release.
+29. **CI on pull requests.** Upstream deliberately has no PR gate; the owner asked for one. Publishing stays manual
+    (`docker-publish.yml`, dry run by default). Actions are pinned to commit SHAs.
+30. **Licence policy.** A reviewed allowlist (`compliance/license-policy.json`) with per-package exceptions; CI fails on any
+    new licence outside it.

@@ -1,5 +1,9 @@
 # Agent contracts
 
+> **Phase 2 status (2026-12-11):** the first contracts are implemented as NexusFlow tasks (`workflow.py`): profile,
+> Job Radar (discover, verify/dedupe), match, select, resume prepare and validate, review. Each returns a structured
+> result with a `summary`. See [NEXUSFLOW.md](NEXUSFLOW.md) for timeouts, retries and validators.
+
 Status: **design**. Every agent implements the same envelope; the table per agent fills in the specifics.
 
 ## Common envelope

@@ -1,5 +1,9 @@
 # Implementation roadmap
 
+> **Phase 2 status (2026-12-11):** Milestone 0 done; first vertical slice of Milestones 1 to 3 done (API). Next: Agent
+> Command Center UI, AI rewriting under the validator with cost tracking, a live smoke test of the boards, and merging
+> the application stores. Gap list: [../audit/IMPLEMENTATION_GAP_ANALYSIS.md](../audit/IMPLEMENTATION_GAP_ANALYSIS.md).
+
 One milestone at a time. Each ends with tests that fail if the feature breaks, and a short entry in `docs/PROGRESS.md`.
 Nothing here sends a real application during development or tests.
 

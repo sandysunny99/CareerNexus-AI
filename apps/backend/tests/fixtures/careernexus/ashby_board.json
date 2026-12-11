@@ -1,0 +1,28 @@
+{
+  "apiVersion": "1",
+  "jobs": [
+    {
+      "id": "a7c1d2e3-0000-4000-9000-000000000001",
+      "title": "Platform Engineer",
+      "location": "Remote",
+      "isRemote": true,
+      "workplaceType": "Remote",
+      "employmentType": "FullTime",
+      "isListed": true,
+      "publishedAt": "2026-12-03T12:00:00.000+00:00",
+      "jobUrl": "https://jobs.ashbyhq.com/example-cloud/a7c1d2e3-0000-4000-9000-000000000001",
+      "applyUrl": "https://jobs.ashbyhq.com/example-cloud/a7c1d2e3-0000-4000-9000-000000000001/application",
+      "descriptionHtml": "<p>Platform team</p>",
+      "descriptionPlain": "Example Cloud runs a developer platform. Must be a US citizen with an active security clearance. You will run Kubernetes and Terraform on AWS, and write Python and Go tools for other teams. 4+ years of infrastructure work."
+    },
+    {
+      "id": "a7c1d2e3-0000-4000-9000-000000000002",
+      "title": "Hidden Role",
+      "location": "Remote",
+      "isRemote": true,
+      "isListed": false,
+      "jobUrl": "https://jobs.ashbyhq.com/example-cloud/a7c1d2e3-0000-4000-9000-000000000002",
+      "descriptionPlain": "Not listed."
+    }
+  ]
+}

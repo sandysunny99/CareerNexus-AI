@@ -1,5 +1,10 @@
 # Data model
 
+> **Phase 2 status (2026-12-11):** the NexusFlow subset is implemented in `apps/backend/app/careernexus/models.py`
+> as `cn_*` tables in `data/careernexus/careernexus.db`: runs, tasks, run events, tool executions, approvals, job
+> sources, job postings, job matches, career evidence, resume versions, pipeline applications, schedules and the
+> scheduler lease. Model-usage and Gmail/Calendar tables are not built yet. Field-level detail: the model file.
+
 Status: **design**. One SQLite file, `apps/backend/data/careernexus/careernexus.db` (git-ignored), WAL mode,
 SQLAlchemy 2 models next to the upstream ones. The upstream `resume_matcher.db` stays as is until Milestone E merges
 the trackers.

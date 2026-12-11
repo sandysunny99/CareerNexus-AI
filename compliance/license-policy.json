@@ -1,0 +1,49 @@
+{
+  "_comment": "Reviewed licence policy for CareerNexus AI (Apache-2.0). 'allowed' are SPDX ids accepted anywhere. 'exceptions' are single packages reviewed by hand, with the reason. Add to either only after a review; see docs/compliance/LICENSE_MATRIX.md.",
+  "allowed": [
+    "MIT",
+    "MIT-0",
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "0BSD",
+    "PSF-2.0",
+    "Python-2.0",
+    "Unlicense",
+    "CC0-1.0",
+    "Zlib",
+    "BlueOak-1.0.0",
+    "MIT-CMU",
+    "CNRI-Python"
+  ],
+  "exceptions": {
+    "python": {
+      "certifi": "MPL-2.0, used unmodified as a library (file-level copyleft applies only to modified MPL files). Reviewed 2026-12-11.",
+      "tqdm": "MPL-2.0 AND MIT, used unmodified (transitive, via huggingface/litellm). Reviewed 2026-12-11.",
+      "psycopg": "LGPL-3.0-only, used unmodified as a library for the optional PostgreSQL mode. Reviewed 2026-12-11.",
+      "psycopg-binary": "LGPL-3.0-only, unmodified binary wheel for psycopg (optional PostgreSQL mode). Reviewed 2026-12-11.",
+      "pypdfium2": "BSD-3-Clause / Apache-2.0 wrapper plus the bundled PDFium binary's own permissive licences (listed in the wheel). Unmodified. Reviewed 2026-12-11."
+    },
+    "npm": {
+      "@fontsource/noto-sans": "OFL-1.1 font files, bundled unmodified; OFL permits embedding and redistribution with the licence. Reviewed 2026-12-11.",
+      "@fontsource/noto-sans-mono": "OFL-1.1 font files, bundled unmodified. Reviewed 2026-12-11.",
+      "@fontsource/noto-serif": "OFL-1.1 font files, bundled unmodified. Reviewed 2026-12-11.",
+      "caniuse-lite": "CC-BY-4.0 browser-support data used at build time by browserslist; attribution in THIRD_PARTY_NOTICES. Reviewed 2026-12-11.",
+      "@img/sharp-libvips-darwin-arm64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-libvips-darwin-x64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-libvips-linux-arm": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-libvips-linux-arm64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-libvips-linux-ppc64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-libvips-linux-riscv64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-libvips-linux-s390x": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-libvips-linux-x64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-libvips-linuxmusl-arm64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-libvips-linuxmusl-x64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-wasm32": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-win32-arm64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-win32-ia32": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES.",
+      "@img/sharp-win32-x64": "Unmodified prebuilt libvips binary loaded by sharp (optional Next.js image optimisation). LGPL-3.0 allows use as a separate dynamically linked library; notice kept in THIRD_PARTY_NOTICES."
+    }
+  }
+}

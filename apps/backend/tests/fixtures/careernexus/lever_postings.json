@@ -1,0 +1,37 @@
+[
+  {
+    "id": "5b1e7a52-0000-4000-8000-000000000001",
+    "text": "Data Engineer",
+    "hostedUrl": "https://jobs.lever.co/example-analytics/5b1e7a52-0000-4000-8000-000000000001",
+    "applyUrl": "https://jobs.lever.co/example-analytics/5b1e7a52-0000-4000-8000-000000000001/apply",
+    "createdAt": 1764900000000,
+    "categories": {
+      "location": "Remote",
+      "commitment": "Full-time",
+      "team": "Data"
+    },
+    "workplaceType": "remote",
+    "descriptionPlain": "Example Analytics is hiring a data engineer to build batch pipelines in Python and SQL on AWS. You will own data quality checks and work with analysts.",
+    "lists": [
+      {
+        "text": "Requirements",
+        "content": "<li>Python and SQL</li><li>Airflow or a similar scheduler</li><li>AWS</li>"
+      }
+    ],
+    "additionalPlain": "We offer flexible hours."
+  },
+  {
+    "id": "5b1e7a52-0000-4000-8000-000000000002",
+    "text": "Remote Data Entry Assistant",
+    "hostedUrl": "https://jobs.lever.co/example-analytics/5b1e7a52-0000-4000-8000-000000000002",
+    "applyUrl": "https://jobs.lever.co/example-analytics/5b1e7a52-0000-4000-8000-000000000002/apply",
+    "createdAt": 1764900000000,
+    "categories": {
+      "location": "Remote"
+    },
+    "workplaceType": "remote",
+    "descriptionPlain": "Earn $900 a week from home, no interview needed. To apply you must pay a registration fee and contact us on Telegram for the interview. Training material is sent after payment. Python a plus.",
+    "lists": [],
+    "additionalPlain": ""
+  }
+]

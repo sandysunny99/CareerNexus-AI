@@ -1,5 +1,8 @@
 # Adaptation matrix
 
+> **Phase 2 status (2026-12-11):** adapted so far, as ideas only: LangGraph's checkpointed-state model (MIT) for
+> NexusFlow, and the public Greenhouse, Lever and Ashby API documentation for the adapters. No code was copied.
+
 What CareerNexus takes from each reviewed project, how, and when. Complexity: S (< 1 day), M (1–3 days), L (> 3 days).
 Sources and licences: [`OPEN_SOURCE_RESEARCH.md`](OPEN_SOURCE_RESEARCH.md).
 

@@ -1,0 +1,32 @@
+# Manual, read-only check of the Greenhouse, Lever and Ashby adapters against real
+# public job boards. One GET per board; nothing is stored or submitted.
+name: Job board live smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      boards:
+        description: "Space-separated provider:board pairs, e.g. greenhouse:acme lever:acme ashby:acme"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: apps/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+      - run: uv sync
+      - name: Fetch boards
+        env:
+          BOARDS: ${{ inputs.boards }}
+        run: uv run python -m app.careernexus.smoke $BOARDS

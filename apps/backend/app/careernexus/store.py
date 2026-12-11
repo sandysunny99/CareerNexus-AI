@@ -1,0 +1,82 @@
+"""Engine and session factory for the CareerNexus SQLite database."""
+
+import os
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import Engine, create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.careernexus.models import CNBase
+
+
+def default_db_path() -> Path:
+    """``CAREERNEXUS_DB_PATH``, else ``<DATA_DIR>/careernexus/careernexus.db``."""
+    explicit = os.environ.get("CAREERNEXUS_DB_PATH")
+    if explicit:
+        return Path(explicit)
+    from app.config import settings
+
+    return settings.data_dir / "careernexus" / "careernexus.db"
+
+
+def _pragmas(dbapi_connection: Any, _record: Any) -> None:
+    cursor = dbapi_connection.cursor()
+    try:
+        cursor.execute("PRAGMA journal_mode=WAL")
+        cursor.execute("PRAGMA foreign_keys=ON")
+        cursor.execute("PRAGMA busy_timeout=5000")
+    finally:
+        cursor.close()
+
+
+class Store:
+    """Owns one engine; ``session()`` yields a transaction that commits on exit."""
+
+    def __init__(self, path: Path) -> None:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        self.path = path
+        self.engine: Engine = create_engine(
+            f"sqlite:///{path}", future=True, connect_args={"timeout": 10}
+        )
+        event.listen(self.engine, "connect", _pragmas)
+        CNBase.metadata.create_all(self.engine)
+        self._factory = sessionmaker(self.engine, expire_on_commit=False)
+
+    @contextmanager
+    def session(self) -> Iterator[Session]:
+        with self._factory() as s:
+            try:
+                yield s
+                s.commit()
+            except BaseException:
+                s.rollback()
+                raise
+
+    def close(self) -> None:
+        self.engine.dispose()
+
+
+_store: Store | None = None
+_lock = threading.Lock()
+
+
+def get_store() -> Store:
+    """Process-wide store, created on first use (no work at import time)."""
+    global _store
+    with _lock:
+        if _store is None:
+            _store = Store(default_db_path())
+        return _store
+
+
+def set_store(store: Store | None) -> None:
+    """Swap the process-wide store (tests)."""
+    global _store
+    with _lock:
+        if _store is not None and _store is not store:
+            _store.close()
+        _store = store

@@ -62,3 +62,10 @@ pgvector for hosting is Phase 1 in `BUILD_SPEC.md`.
 ## Where the ideas came from
 
 See `docs/DECISIONS.md` (repo analysis) and `THIRD_PARTY_NOTICES.md`. No code was copied from the AGPL-3.0 projects.
+
+## CareerNexus additions (2026-12-11)
+
+`apps/backend/app/careernexus/` adds NexusFlow, the supervisor that runs the job workflow end to end on top of the
+SkillBridge engine, with its own SQLite file in `data/careernexus/`. It reads the SkillBridge profile memory, calls
+`skillbridge.fit.evaluate_fit` for matching, and is served by `app/routers/careernexus.py`. See
+[architecture/NEXUSFLOW.md](architecture/NEXUSFLOW.md).

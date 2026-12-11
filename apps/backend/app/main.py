@@ -1,6 +1,8 @@
 """FastAPI application entry point.
 
 Modified for SkillBridge ATS (2026-11-10): mounts the skillbridge router.
+Modified for CareerNexus AI (2026-12-11): mounts the careernexus router and starts
+the opt-in schedule runner (CAREERNEXUS_SCHEDULER=on) with the API.
 """
 
 import asyncio
@@ -28,6 +30,7 @@ from app.pdf import close_pdf_renderer
 from app.routers import (
     applications_router,
     ats_router,
+    careernexus_router,
     chatgpt_callback_router,
     chatgpt_router,
     config_router,
@@ -76,6 +79,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from app.services.queue_worker import queue_manager
 
     await queue_manager.start()
+    # Opt-in schedule runner; a no-op unless CAREERNEXUS_SCHEDULER=on.
+    from app.careernexus import runtime as careernexus_runtime
+
+    careernexus_runtime.start_scheduler()
     # PDF renderer uses lazy initialization - will initialize on first use
     yield
     await _shutdown()
@@ -95,8 +102,13 @@ async def _shutdown() -> None:
     Each step runs even if an earlier one fails or shutdown is cancelled; a
     cancellation still propagates once every step has run.
     """
+    from app.careernexus import runtime as careernexus_runtime
     from app.services.queue_worker import queue_manager
 
+    try:
+        careernexus_runtime.stop_scheduler()
+    except Exception:
+        logger.exception("Error stopping the CareerNexus scheduler")
     try:
         await _run_shutdown_step(
             queue_manager.stop(), "Error stopping the tailoring queue"
@@ -160,6 +172,7 @@ app.include_router(ats_router, prefix="/api/v1")
 app.include_router(chatgpt_router, prefix="/api/v1")
 app.include_router(writing_router, prefix="/api/v1")
 app.include_router(skillbridge_router, prefix="/api/v1")
+app.include_router(careernexus_router, prefix="/api/v1")
 # OpenAI redirects to 127.0.0.1:<port>/auth/callback; the path is fixed.
 app.include_router(chatgpt_callback_router)
 

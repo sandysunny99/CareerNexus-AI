@@ -1,0 +1,10 @@
+CareerNexus AI
+Copyright 2026 Sandeep (sandysunny99) and CareerNexus AI contributors.
+
+This product includes software developed as Resume Matcher
+(https://github.com/srbhr/Resume-Matcher, commit 950b700b3cc84ba8543e954d4212d7c375b09a27),
+licensed under the Apache License, Version 2.0. Files changed from that
+upstream are listed in THIRD_PARTY_NOTICES.md.
+
+Third-party components and their licences are listed in THIRD_PARTY_NOTICES.md
+and docs/compliance/LICENSE_MATRIX.md.

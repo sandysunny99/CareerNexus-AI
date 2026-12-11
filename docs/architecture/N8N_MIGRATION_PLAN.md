@@ -1,5 +1,9 @@
 # n8n → NexusFlow migration plan
 
+> **Phase 2 status (2026-12-11):** n8n's Adzuna search, Claude scoring and tailoring steps are replaced in-app by
+> Job Radar (Greenhouse, Lever, Ashby), SkillBridge matching and the evidence-backed resume. Adzuna, outreach
+> messages, the Google Sheet log, follow-ups and the weekly lesson are not migrated yet. n8n stays optional legacy.
+
 Source: [`workflows/legacy/job-search-agent.n8n.json`](../../workflows/legacy/job-search-agent.n8n.json) (read 2026-12-11; never executed here).
 The workflow has 21 nodes in three branches off one daily 08:00 trigger (time zone Asia/Kolkata).
 

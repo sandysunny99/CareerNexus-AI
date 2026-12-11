@@ -1,5 +1,8 @@
 # UI/UX blueprint
 
+> **Phase 2 status (2026-12-11):** no new UI was built. The API the Agent Command Center needs (runs, SSE events,
+> approvals, resume versions with claim maps, integration status) now exists; the UI must show only that real data.
+
 Status: **planning only**. Implementation is Milestone G, after the owner approves this blueprint.
 
 ## 1. Starting point (what exists)

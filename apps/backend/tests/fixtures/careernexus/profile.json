@@ -1,0 +1,12 @@
+{
+  "basics": "Alex Example\nalex@example.com\nBackend engineer\n\nSummary\nBackend engineer who builds Python services and APIs.",
+  "experience": {
+    "example-logistics": "Senior Software Engineer, Example Logistics Jan 2021 - Present\n- Built REST APIs in Python and FastAPI serving 40 internal teams\n- Moved 12 services to Docker on AWS, cutting deploy time by 30%\n- Wrote SQL reports in PostgreSQL for the finance team\n- Mentored 3 junior engineers",
+    "example-shop": "Software Engineer, Example Shop Jun 2018 - Dec 2020\n- Maintained a Django storefront\n- Added Redis caching to the product pages"
+  },
+  "projects": {
+    "api-kit": "API Kit Mar 2022 - Present\n- Open-source FastAPI starter with tests and Docker setup"
+  },
+  "education": "B.Sc. Computer Science, Example University, 2018",
+  "skills": "Python, FastAPI, Django, SQL, PostgreSQL, Docker, AWS, Redis, Git"
+}

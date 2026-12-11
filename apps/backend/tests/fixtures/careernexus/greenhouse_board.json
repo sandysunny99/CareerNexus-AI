@@ -1,0 +1,31 @@
+{
+  "jobs": [
+    {
+      "id": 4001001,
+      "title": "Backend Engineer (Python)",
+      "absolute_url": "https://job-boards.greenhouse.io/examplerobotics/jobs/4001001?gh_src=newsletter&utm_source=x",
+      "location": {
+        "name": "Remote"
+      },
+      "updated_at": "2026-12-05T10:00:00-05:00",
+      "first_published": "2026-12-01T09:00:00-05:00",
+      "content": "&lt;h2&gt;About the role&lt;/h2&gt;&lt;p&gt;Example Robotics builds warehouse software. You will design and run Python services.&lt;/p&gt;\n&lt;h3&gt;What you will do&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Build REST APIs with Python and FastAPI&lt;/li&gt;&lt;li&gt;Run services on AWS with Docker&lt;/li&gt;&lt;li&gt;Write SQL for PostgreSQL&lt;/li&gt;&lt;/ul&gt;\n&lt;h3&gt;Requirements&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;3+ years of Python&lt;/li&gt;&lt;li&gt;Experience with FastAPI and REST APIs&lt;/li&gt;&lt;li&gt;Docker and AWS&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Location: Remote&lt;/p&gt;",
+      "company_name": "Example Robotics"
+    },
+    {
+      "id": 4001002,
+      "title": "Frontend Engineer",
+      "absolute_url": "https://job-boards.greenhouse.io/examplerobotics/jobs/4001002",
+      "location": {
+        "name": "Berlin"
+      },
+      "updated_at": "2026-12-06T10:00:00Z",
+      "first_published": "2026-12-02T09:00:00Z",
+      "content": "&lt;p&gt;We need a frontend engineer for our dashboard. You will build React and TypeScript screens for operators and work with designers on accessibility.&lt;/p&gt;\n&lt;ul&gt;&lt;li&gt;5+ years with React and TypeScript&lt;/li&gt;&lt;li&gt;GraphQL experience&lt;/li&gt;&lt;li&gt;Hybrid, 3 days a week in Berlin&lt;/li&gt;&lt;/ul&gt;&lt;p&gt;Location: Berlin&lt;/p&gt;",
+      "company_name": "Example Robotics"
+    }
+  ],
+  "meta": {
+    "total": 2
+  }
+}

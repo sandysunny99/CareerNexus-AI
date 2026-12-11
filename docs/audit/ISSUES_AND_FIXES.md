@@ -10,7 +10,7 @@ misleads), **Low** (hygiene). "Fixed here" means changed in branch `claude/caree
 | ISSUE-03 | High | `filelock 4.2.1` has 30 published advisories | Fixed in Phase 2 (filelock 4.3.3 with litellm 1.109.1; pip-audit clean) |
 | ISSUE-04 | High | `dompurify ≤ 3.4.18` (frontend) has a high advisory | Fixed in Phase 2 (dompurify 3.5.1; npm audit clean) |
 | ISSUE-05 | Medium | n8n template has no licence and is in a public Apache-2.0 repo | Partly fixed here |
-| ISSUE-06 | Medium | Two application trackers with different stores | Partly fixed: the SkillBridge tracker now uses the shared store; the Kanban moves next |
+| ISSUE-06 | Medium | Two application trackers with different stores | Fixed: the SkillBridge tracker uses the shared store; the Kanban keeps its table, and each screen lists the other's records read-only (DECISIONS #33) |
 | ISSUE-07 | Medium | SkillBridge JSON writes are not atomic and not locked | Partly fixed: the tracker is in SQLite now; profile memory files are still plain writes |
 | ISSUE-08 | Medium | Fork is 248 commits behind upstream Resume Matcher | Open |
 | ISSUE-09 | Medium | n8n workflow design flaws (see below) | Documented; superseded by migration plan |
@@ -21,7 +21,7 @@ misleads), **Low** (hygiene). "Fixed here" means changed in branch `claude/caree
 | ISSUE-14 | Low | README described two tools, not one platform | Fixed here |
 | ISSUE-15 | High | Docker build failed at `pip check`: litellm 1.108.0 needs `filelock<4`, the lock pinned 4.2.1 | Fixed in Phase 2 (litellm 1.109.1 allows `filelock<5`; hashes and `pip check` kept) |
 | ISSUE-16 | Medium | No CI on pull requests | Fixed in Phase 2 (`.github/workflows/ci.yml`) |
-| ISSUE-17 | Medium | A third application store: NexusFlow keeps pipeline applications in `careernexus.db` | Partly fixed: SkillBridge and NexusFlow share `cn_applications`; the upstream Kanban follows in the next PR |
+| ISSUE-17 | Medium | A third application store: NexusFlow keeps pipeline applications in `careernexus.db` | Fixed as one view: SkillBridge and NexusFlow share `cn_applications`; the upstream Kanban keeps its table (owner's choice) and both lists show on `/agents` and `/tracker` |
 
 ---
 

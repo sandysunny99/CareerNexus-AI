@@ -34,6 +34,7 @@ import { CardDetailModal } from './card-detail-modal';
 import { ManualAddApplicationDialog } from './manual-add-application-dialog';
 import { planMove } from './reorder';
 import { ManageColumnsDialog } from './manage-columns-dialog';
+import { PipelineRecords } from './pipeline-records';
 import {
   readHiddenStatuses,
   toggleHiddenStatus,
@@ -271,6 +272,8 @@ export function KanbanBoard() {
           </Button>
         </div>
       </header>
+
+      {!loading && <PipelineRecords boardCards={allCards} />}
 
       {error && (
         <div className="shrink-0 border-b border-ink px-6 py-3 md:px-8">

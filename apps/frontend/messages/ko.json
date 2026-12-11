@@ -1500,6 +1500,30 @@
       "loadFailed": "지원 내역을 불러올 수 없습니다.",
       "moveFailed": "지원 항목을 이동할 수 없습니다.",
       "deleteFailed": "지원 항목을 삭제할 수 없습니다."
+    },
+    "pipeline": {
+      "title": "파이프라인",
+      "summary": "에이전트 실행과 SkillBridge 트래커의 지원(이 보드와 별도로 저장): {count}",
+      "show": "보기",
+      "hide": "숨기기",
+      "open": "에이전트 열기",
+      "alsoOnBoard": "이 보드에도 있음",
+      "untitled": "제목 없는 직무",
+      "status": {
+        "DISCOVERED": "발견됨",
+        "SHORTLISTED": "후보",
+        "PREPARING": "준비 중",
+        "READY_FOR_REVIEW": "검토 대기",
+        "APPROVED": "승인됨",
+        "SUBMITTING": "제출 중",
+        "SUBMITTED": "제출됨",
+        "SUBMISSION_UNKNOWN": "제출 여부 불명",
+        "INTERVIEWING": "면접 중",
+        "OFFER": "오퍼",
+        "HIRED": "채용됨",
+        "REJECTED": "불합격",
+        "WITHDRAWN": "철회"
+      }
     }
   },
   "interviewPrep": {

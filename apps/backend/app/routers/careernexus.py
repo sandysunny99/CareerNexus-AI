@@ -38,6 +38,7 @@ from app.careernexus.state import (
     RunStatus,
 )
 from app.careernexus.workflow import WORKFLOW
+from app.database import db
 
 logger = logging.getLogger(__name__)
 router = APIRouter(tags=["CareerNexus"])
@@ -427,6 +428,40 @@ async def list_applications() -> dict[str, Any]:
                 for a, title, company in rows
             ]
         }
+
+
+@router.get("/career/board-cards")
+async def list_board_cards() -> dict[str, Any]:
+    """Read-only list of the Resume Matcher Kanban cards (the ``/tracker`` board).
+
+    The Kanban keeps its own table (DECISIONS #33): this only lets the agents
+    page show those cards next to the pipeline records. A Kanban column is the
+    person's own label, or the card a tailoring adds, never submission evidence.
+    """
+    try:
+        cards = await db.list_applications()
+    except Exception as exc:  # noqa: BLE001 - logged; clients get a generic message
+        logger.error("Could not read the Kanban cards: %s", exc)
+        raise HTTPException(
+            status_code=500, detail="Could not read the Kanban board."
+        ) from exc
+    cards.sort(key=lambda c: c.get("updated_at") or "", reverse=True)
+    return {
+        "cards": [
+            {
+                key: card.get(key)
+                for key in (
+                    "application_id",
+                    "status",
+                    "company",
+                    "role",
+                    "applied_at",
+                    "updated_at",
+                )
+            }
+            for card in cards
+        ]
+    }
 
 
 @router.get("/career/applications/{app_id}")

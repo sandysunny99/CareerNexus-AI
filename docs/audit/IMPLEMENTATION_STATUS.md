@@ -30,8 +30,8 @@ Checked 2026-12-11; Phase 2 rows updated the same day on branch `claude/careerne
 |---|---|---|
 | Profile memory (`sb://` tree, L0/L1/L2, BM25 find) | Verified | unit tests; JSON files, single user |
 | Fit check (gates + 4 dimensions) | Verified | unit tests |
-| SkillBridge application tracker | Verified | shares `cn_applications` with NexusFlow; one-time import of the old `applications.json`; unit tests. The upstream Kanban still has its own table until the next PR (ISSUE-17) |
-| Upstream Kanban tracker (SQLite, `/applications`) | Verified · Duplicated | upstream tests |
+| SkillBridge application tracker | Verified | shares `cn_applications` with NexusFlow; one-time import of the old `applications.json`; unit tests. The upstream Kanban keeps its own table by the owner's choice (DECISIONS #33) |
+| Upstream Kanban tracker (SQLite, `/applications`) | Verified | upstream tests; its cards are listed read-only on `/agents` (`GET /api/v1/career/board-cards`), and `/tracker` lists the pipeline records in a read-only band; integration and vitest tests, browser check |
 | Follow-up reminders | Partial | computed on read; nothing schedules or notifies |
 | Outcome calibration | Partial | stores outcomes and shows a comparison; no model is fitted |
 | Unified career database | Partial | NexusFlow's `careernexus.db` holds runs, jobs, matches, resume versions, approvals and pipeline applications; upstream SQLite and SkillBridge JSON remain |

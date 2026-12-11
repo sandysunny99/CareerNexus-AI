@@ -1500,6 +1500,30 @@
       "loadFailed": "Could not load applications.",
       "moveFailed": "Could not move the application.",
       "deleteFailed": "Could not delete the application(s)."
+    },
+    "pipeline": {
+      "title": "Pipeline",
+      "summary": "Applications from agent runs and the SkillBridge tracker, kept outside this board: {count}",
+      "show": "Show",
+      "hide": "Hide",
+      "open": "Open Agents",
+      "alsoOnBoard": "also on this board",
+      "untitled": "Untitled role",
+      "status": {
+        "DISCOVERED": "discovered",
+        "SHORTLISTED": "shortlisted",
+        "PREPARING": "preparing",
+        "READY_FOR_REVIEW": "ready for review",
+        "APPROVED": "approved",
+        "SUBMITTING": "submitting",
+        "SUBMITTED": "submitted",
+        "SUBMISSION_UNKNOWN": "submission unknown",
+        "INTERVIEWING": "interviewing",
+        "OFFER": "offer",
+        "HIRED": "hired",
+        "REJECTED": "rejected",
+        "WITHDRAWN": "withdrawn"
+      }
     }
   },
   "interviewPrep": {

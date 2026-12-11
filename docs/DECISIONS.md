@@ -94,6 +94,11 @@ The owner asked to analyse three repos and fold their features into one app. Eac
     single-instance. APScheduler 3.11.3 (stable); 4.x is still a pre-release.
 29. **CI on pull requests.** Upstream deliberately has no PR gate; the owner asked for one. Publishing stays manual
     (`docker-publish.yml`, dry run by default). Actions are pinned to commit SHAs.
+33. **The Kanban keeps its table; one view instead (owner's choice, replaces step 2 of #32).** Moving the upstream
+    Kanban into `careernexus.db` would break its one-transaction job-and-card save and its PostgreSQL option, and its
+    automatic "applied" card after every tailoring would count as a submission without evidence. So `/agents` lists
+    the Kanban cards read-only and `/tracker` lists the pipeline records read-only; a Kanban column is never treated
+    as submission evidence. Staying close to upstream also keeps later Resume Matcher updates easy to merge.
 32. **One application store, in two steps (owner's choice).** `cn_applications` in `careernexus.db` is the record for
     applications. Step 1 moves the SkillBridge tracker onto it (old file imported once, then renamed); step 2 moves
     the upstream Kanban. "Applied" set by hand is the person's own statement: it is stored as SUBMITTED with evidence

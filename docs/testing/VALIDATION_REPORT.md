@@ -8,6 +8,7 @@ What was run on branch `claude/careernexus-v2-agentic-platform`, and what it sho
 |---|---|---|
 | Backend suite | `cd apps/backend && uv run pytest -q` | **2,094 passed, 2 failed, 7 skipped.** The 2 failures are `test_pdf_multilingual_flow.py` (A4 and Letter): this container's fonts turn some characters into private-use glyphs in extracted PDF text. Same 2 failures before any Phase 2 change; they pass in GitHub Actions |
 | CareerNexus tests | `uv run pytest tests/unit/test_careernexus.py tests/integration/test_careernexus_api.py` | **33 passed** |
+| Frontend after the Command Center | `npm run lint` · `npm run typecheck` · `npm test` · `npm run build` | pass; **1,687 tests** (7 new: API client contracts, empty states, approve sends the payload hash); `/agents` builds |
 | Lint and format | `uv run ruff check .` · `uv run ruff format --check .` | clean |
 | Hash-locked install | `pip install --require-hashes --no-deps -r requirements-lock.txt` then `pip check` | installs; "No broken requirements found" (the old lock failed here) |
 | Python advisories | `uvx pip-audit==2.10.1 -r requirements-lock.txt --require-hashes --disable-pip` | no known vulnerabilities |
@@ -41,11 +42,26 @@ that line is now in the reviewed baseline. Later runs are listed on the PR.
   Python backend job selected → valid evidence-backed resume → approval → resumed run completes without fetching again →
   application APPROVED → SUBMITTED only with a confirmation reference. Also through the HTTP API, with SSE replay.
 
-## Not verified
+## Live job boards (2026-12-11, GitHub Actions "Job board live smoke", read-only)
 
-- **Live job boards.** This environment's network does not allow `boards-api.greenhouse.io`, `api.lever.co` or
-  `api.ashbyhq.com` (proxy 403). The adapters were built from the public API documentation and tested on synthetic
-  fixtures in those shapes. To check them, run the manual "Job board live smoke" workflow or, locally,
-  `uv run python -m app.careernexus.smoke greenhouse:<board> lever:<site> ashby:<board>`.
+| Board | Postings parsed | Result |
+|---|---|---|
+| `greenhouse:gitlab` | 232 | all parsed with full descriptions (up to ~7,000 characters) |
+| `lever:palantir` | 309 | all parsed |
+| `ashby:openai` | 903 | all parsed |
+
+Every "flagged" posting in the first run was flagged only for being listed more than 60 days. A board API lists open
+roles only, so that rule was wrong for board postings; age is now an "Info:" note and does not flag them. Postings were
+not stored; the workflow prints counts and three titles per board.
+
+## Agent Command Center in a browser (2026-12-11)
+
+Backend and the production frontend build were started locally with the synthetic profile and one imported synthetic
+posting. In headless Chromium, `/agents` loaded with no console errors and showed the waiting run, its eight tasks, the
+match table, the event log and the approval card with the resume and its claim map. Clicking Approve resumed the run;
+the application moved to APPROVED; entering a confirmation reference moved it to SUBMITTED. History:
+DISCOVERED → SHORTLISTED → PREPARING → READY_FOR_REVIEW → APPROVED → SUBMITTED.
+
+## Not verified
 - The scheduler inside a long-running API process (unit tests cover the lease and firing, not hours of uptime).
 - Windows. Everything is standard-library paths and SQLite, but nothing was run on Windows here.

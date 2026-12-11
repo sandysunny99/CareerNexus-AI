@@ -591,6 +591,16 @@
   display: grid;
   gap: 12px;
   padding: 16px;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+}
+.cn-panel .sb-input,
+.cn-panel .sb-select,
+.cn-panel .sb-btn,
+.cn-panel .sb-side-link {
+  box-sizing: border-box;
+  max-width: 100%;
 }
 .cn-h2 {
   font-size: 18px;

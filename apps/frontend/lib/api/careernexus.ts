@@ -149,6 +149,8 @@ export interface JobSource {
 export interface CareerApplication {
   id: string;
   job_id: string;
+  job_title?: string;
+  company?: string;
   resume_version_id: string | null;
   status: string;
   history: { status: string; at: string; by: string; note?: string }[];

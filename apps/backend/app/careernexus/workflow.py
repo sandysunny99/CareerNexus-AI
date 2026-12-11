@@ -18,6 +18,7 @@ from app.careernexus.applications import advance, advance_through, get_or_create
 from app.careernexus.matching import ELIGIBLE, UNKNOWN, match_posting
 from app.careernexus.models import (
     ApprovalRequest,
+    CareerApplication,
     CareerEvidence,
     JobMatch,
     JobPosting,
@@ -234,19 +235,34 @@ def select_task(ctx: RunContext) -> dict[str, Any]:
         {UNKNOWN} if ctx.input.get("allow_unknown_eligibility") else set()
     )
     min_fit = float(ctx.input.get("min_fit_score", 45))
+    open_statuses = {AS.DISCOVERED, AS.SHORTLISTED, AS.PREPARING}
+    with ctx.store.session() as s:
+        in_progress = {
+            a.job_id: a.status
+            for a in s.scalars(select(CareerApplication))
+            if a.status not in open_statuses
+        }
     picks = [
         m for m in ctx.results["match"]["matches"]
         if m["eligibility"] in allowed and m["fit_score"] >= min_fit
+        and m["job_id"] not in in_progress
+    ]  # fmt: skip
+    skipped = [
+        {"job_id": m["job_id"], "status": in_progress[m["job_id"]]}
+        for m in ctx.results["match"]["matches"] if m["job_id"] in in_progress
     ]  # fmt: skip
     if not picks:
-        return {"selected": None, "reason": "No eligible job reached the minimum fit score.",
+        reason = "No eligible job reached the minimum fit score."
+        if skipped:
+            reason += f" {len(skipped)} job(s) skipped: already in review or applied."
+        return {"selected": None, "reason": reason, "already_in_progress": skipped,
                 "summary": {"selected": None}}  # fmt: skip
     pick = picks[0]
     with ctx.store.session() as s:
         app = get_or_create(s, pick["job_id"])
         advance_through(s, app, [AS.DISCOVERED, AS.SHORTLISTED], by="nexusflow")
         app_id = app.id
-    return {"selected": pick, "application_id": app_id,
+    return {"selected": pick, "application_id": app_id, "already_in_progress": skipped,
             "summary": {"selected": pick["job_id"], "title": pick["title"],
                         "company": pick["company"], "fit_score": pick["fit_score"]}}  # fmt: skip
 

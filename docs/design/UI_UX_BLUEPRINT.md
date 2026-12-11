@@ -1,7 +1,8 @@
 # UI/UX blueprint
 
-> **Phase 2 status (2026-12-11):** no new UI was built. The API the Agent Command Center needs (runs, SSE events,
-> approvals, resume versions with claim maps, integration status) now exists; the UI must show only that real data.
+> **Status (2026-12-11):** the Agent Command Center is built at `/agents` in the SkillBridge route group and theme. It
+> shows only API data (empty states when there is none). The run graph is a task list for now (no React Flow), since
+> the workflow is linear. English only, like the other SkillBridge pages.
 
 Status: **planning only**. Implementation is Milestone G, after the owner approves this blueprint.
 

@@ -102,6 +102,8 @@ async def test_run_approve_and_record_submission(
 
     apps = (await client.get("/api/v1/career/applications")).json()["applications"]
     assert [a["status"] for a in apps] == ["APPROVED"]
+    assert apps[0]["job_title"] == "Backend Engineer (Python)"
+    assert apps[0]["company"] == "Example Robotics"
     app_id = apps[0]["id"]
     no_evidence = await client.post(f"/api/v1/career/applications/{app_id}/status",
                                     json={"status": "SUBMITTED"})  # fmt: skip

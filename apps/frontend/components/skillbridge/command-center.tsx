@@ -350,7 +350,7 @@ function RunList({
               onClick={() => onSelect(r.id)}
             >
               <span className={pillClass(r.status)}>
-                {r.status.replace('_', ' ').toLowerCase()}
+                {r.status.replace(/_/g, ' ').toLowerCase()}
               </span>
               <span className="cn-ellipsis">{r.user_goal || r.workflow_type}</span>
             </button>
@@ -418,7 +418,15 @@ function useRunEvents(run: RunDetail | null, onEvent: () => void): RunEvent[] {
   return events;
 }
 
-function RunDetailView({ runId, onChanged }: { runId: string; onChanged: () => void }) {
+function RunDetailView({
+  runId,
+  tick,
+  onChanged,
+}: {
+  runId: string;
+  tick: number;
+  onChanged: () => void;
+}) {
   const [run, setRun] = React.useState<RunDetail | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const refresh = React.useCallback(async () => {
@@ -431,7 +439,16 @@ function RunDetailView({ runId, onChanged }: { runId: string; onChanged: () => v
   }, [runId]);
   React.useEffect(() => {
     void refresh();
-  }, [refresh]);
+  }, [refresh, tick]);
+  // When the run's status changes (for example it finished after an approval),
+  // let the page re-read the inbox and the applications.
+  const lastStatus = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (!run) return;
+    if (lastStatus.current && lastStatus.current !== run.status) onChanged();
+    lastStatus.current = run.status;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run?.status]);
   const events = useRunEvents(run, () => {
     void refresh();
     onChanged();
@@ -471,7 +488,7 @@ function RunDetailView({ runId, onChanged }: { runId: string; onChanged: () => v
             {run.user_goal || run.workflow_type}
           </h2>
           <span className={pillClass(run.status)}>
-            {run.status.replace('_', ' ').toLowerCase()}
+            {run.status.replace(/_/g, ' ').toLowerCase()}
           </span>
         </div>
         <p className="sb-muted sb-small">
@@ -502,7 +519,7 @@ function RunDetailView({ runId, onChanged }: { runId: string; onChanged: () => v
           {run.tasks.map((t) => (
             <li key={t.name} className="cn-step">
               <span className={pillClass(t.status)}>
-                {t.status.replace('_', ' ').toLowerCase()}
+                {t.status.replace(/_/g, ' ').toLowerCase()}
               </span>
               <span>
                 <strong>{TASK_LABELS[t.name] ?? t.name}</strong>
@@ -743,9 +760,12 @@ function Applications({
         {(items ?? []).map((a) => (
           <li key={a.id} className="cn-stack">
             <div className="cn-row">
-              <span className="cn-mono sb-small">{a.job_id.slice(0, 8)}</span>
+              <span>
+                <strong>{a.job_title ?? a.job_id.slice(0, 8)}</strong>
+                {a.company && <span className="sb-muted sb-small"> · {a.company}</span>}
+              </span>
               <span className={pillClass(a.status)}>
-                {a.status.replace('_', ' ').toLowerCase()}
+                {a.status.replace(/_/g, ' ').toLowerCase()}
               </span>
             </div>
             {a.status === 'APPROVED' && (
@@ -785,12 +805,15 @@ export function CommandCenter() {
   const approvals = useAsync(() => listApprovals('pending'), []);
   const applications = useAsync(listApplications, []);
   const [selected, setSelected] = React.useState<string | null>(null);
+  // Bumped after any action so the open run re-reads its state.
+  const [tick, setTick] = React.useState(0);
 
   React.useEffect(() => {
     if (!selected && runs.data && runs.data.length > 0) setSelected(runs.data[0].id);
   }, [runs.data, selected]);
 
   const refreshAll = React.useCallback(() => {
+    setTick((t) => t + 1);
     void runs.reload();
     void approvals.reload();
     void applications.reload();
@@ -834,7 +857,7 @@ export function CommandCenter() {
         </div>
         <div className="cn-stack">
           {selected ? (
-            <RunDetailView key={selected} runId={selected} onChanged={refreshAll} />
+            <RunDetailView key={selected} runId={selected} tick={tick} onChanged={refreshAll} />
           ) : (
             <section className="sb-card cn-panel">
               <p className="sb-muted">

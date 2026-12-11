@@ -128,7 +128,13 @@ def test_verification_rejects_scams_and_plain_http() -> None:
 
     good = parse_greenhouse(load_fixture("greenhouse_board.json"), "x")[0]
     assert jobs.verify(good, now=good.posted_at + timedelta(days=3))[0] == "verified"
-    assert jobs.verify(good, now=good.posted_at + timedelta(days=90))[0] == "flagged"
+    # Board APIs list open roles only: age is noted, not flagged.
+    status, notes = jobs.verify(good, now=good.posted_at + timedelta(days=90))
+    assert status == "verified" and any(
+        n.startswith("Info: Listed for more") for n in notes
+    )
+    good.description = "Too short."
+    assert jobs.verify(good, now=good.posted_at + timedelta(days=3))[0] == "flagged"
     good.apply_url = "http://job-boards.greenhouse.io/x/jobs/1"
     assert jobs.verify(good)[0] == "rejected"
 
@@ -489,6 +495,21 @@ def test_discover_and_prepare_end_to_end(store: Store) -> None:
         assert app.status == ApplicationStatus.APPROVED  # approved, not submitted
         assert s.get(ApprovalRequest, approval_id).status == approvals.CONSUMED
     assert sup.get_run(run_id)["state"]["pending_approvals"] == []
+
+    # A second run does not prepare the same job again or move its record back.
+    again = sup.start_run("discover_and_prepare", "Again", {"sources": ALL_SOURCES})
+    assert sup.execute(again) == RunStatus.WAITING_APPROVAL
+    sel = {t["name"]: t["result"] for t in sup.get_run(again)["tasks"]}[
+        "select_opportunity"
+    ]
+    assert sel["selected"]["title"] == "Data Engineer"
+    assert sel["already_in_progress"][0]["status"] == ApplicationStatus.APPROVED
+    with store.session() as s:
+        statuses = {a.status for a in s.scalars(select(CareerApplication))}
+        assert statuses == {
+            ApplicationStatus.APPROVED,
+            ApplicationStatus.READY_FOR_REVIEW,
+        }
 
 
 def test_slice_blocks_without_a_profile(store: Store) -> None:

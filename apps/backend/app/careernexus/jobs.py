@@ -27,6 +27,7 @@ PROVIDER_HOSTS = {
     "ashby": ("ashbyhq.com",),
 }
 MAX_AGE_DAYS = 60
+INFO_PREFIX = "Info: "
 MIN_DESCRIPTION = 200
 SIMILARITY_FLAG = 0.92
 _SCAM_PATTERNS = [
@@ -66,8 +67,9 @@ def verify(job: RawJob, now: datetime | None = None) -> tuple[str, list[str]]:
     """Return (verified | flagged | rejected | user_provided, notes).
 
     ``verified`` means: the record came from the employer's own board API, the
-    link is https, has a title and a full description, is not stale and shows
-    none of the scam signs below. It does not mean the role is still open
+    link is https, it has a title and a full description, and it shows none of
+    the scam signs below. Age is only noted for board postings, because a board
+    lists open roles only. It does not mean the role is still open
     beyond what the board itself reported at fetch time.
     """
     now = now or utcnow()
@@ -94,7 +96,13 @@ def verify(job: RawJob, now: datetime | None = None) -> tuple[str, list[str]]:
     elif job.provider != "manual":
         notes.append("No link to the posting.")
     if job.posted_at and now - job.posted_at > timedelta(days=MAX_AGE_DAYS):
-        notes.append(f"Posted more than {MAX_AGE_DAYS} days ago; it may be closed.")
+        # A board API lists only open roles, so age alone is information, not a
+        # flag: big employers keep evergreen roles open for months (live check,
+        # 2026-12-11). Postings from anywhere else are flagged when old.
+        if job.provider in PROVIDER_HOSTS:
+            notes.append(f"{INFO_PREFIX}Listed for more than {MAX_AGE_DAYS} days.")
+        else:
+            notes.append(f"Posted more than {MAX_AGE_DAYS} days ago; it may be closed.")
     text = f"{job.title}\n{job.description}"
     for pattern, label in _SCAM_PATTERNS:
         if re.search(pattern, text, re.IGNORECASE | re.DOTALL):
@@ -104,7 +112,11 @@ def verify(job: RawJob, now: datetime | None = None) -> tuple[str, list[str]]:
         return "rejected", notes
     if job.provider == "manual":
         return "user_provided", notes
-    soft = [n for n in notes if not n.startswith("Apply link is on")]
+    soft = [
+        n
+        for n in notes
+        if not (n.startswith("Apply link is on") or n.startswith(INFO_PREFIX))
+    ]
     return ("flagged" if soft else "verified"), notes
 
 

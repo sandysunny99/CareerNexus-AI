@@ -79,7 +79,7 @@ erDiagram
 | From | To | How |
 |---|---|---|
 | `data/skillbridge/memory/**.json` (`sb://` tree) | Profile tables + CareerEvidence | one-time importer, dry-run report first; JSON left in place |
-| `data/skillbridge/applications.json` | Application + ApplicationEvent | importer keeps the SkillBridge dedup key |
+| `data/skillbridge/applications.json` | `cn_applications` (history kept on the row) | **Done:** imported once at startup, keeps ids, dedup key, notes, deadline, fit and history; the file is renamed `.migrated` |
 | upstream SQLite `applications` (Kanban) | Application | Milestone E, after UI switch |
 | Google Sheet (n8n) | Application | optional CSV import |
 

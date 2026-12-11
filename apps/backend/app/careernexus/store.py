@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import Engine, create_engine, event
+from sqlalchemy import Engine, create_engine, event, inspect, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.careernexus.models import CNBase
@@ -33,6 +33,40 @@ def _pragmas(dbapi_connection: Any, _record: Any) -> None:
         cursor.close()
 
 
+def add_missing_columns(engine: Engine) -> list[str]:
+    """Add columns that newer models have and an older database file lacks.
+
+    ``create_all`` makes missing tables but never alters existing ones. Only
+    additive changes are handled; a scalar Python default becomes the column
+    default so existing rows get it. Returns the "table.column" names added.
+    """
+    added: list[str] = []
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table in CNBase.metadata.sorted_tables:
+            have = {c["name"] for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name in have:
+                    continue
+                ddl = f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" '
+                ddl += col.type.compile(dialect=engine.dialect)
+                default = col.default.arg if col.default is not None else None
+                if isinstance(default, (str, int, float)) and not callable(default):
+                    literal = (
+                        default.replace("'", "''")
+                        if isinstance(default, str)
+                        else default
+                    )
+                    ddl += (
+                        f" DEFAULT '{literal}'"
+                        if isinstance(default, str)
+                        else f" DEFAULT {literal}"
+                    )
+                conn.execute(text(ddl))
+                added.append(f"{table.name}.{col.name}")
+    return added
+
+
 class Store:
     """Owns one engine; ``session()`` yields a transaction that commits on exit."""
 
@@ -44,6 +78,7 @@ class Store:
         )
         event.listen(self.engine, "connect", _pragmas)
         CNBase.metadata.create_all(self.engine)
+        add_missing_columns(self.engine)
         self._factory = sessionmaker(self.engine, expire_on_commit=False)
 
     @contextmanager

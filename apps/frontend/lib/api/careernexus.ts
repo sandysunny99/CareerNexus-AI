@@ -182,8 +182,16 @@ export interface CareerApplication {
   job_title?: string;
   company?: string;
   resume_version_id: string | null;
+  /** nexusflow (a run), tracker (added in the SkillBridge tracker), import or demo. */
+  origin?: string;
   status: string;
-  history: { status: string; at: string; by: string; note?: string }[];
+  history: {
+    status: string;
+    at: string;
+    by: string;
+    note?: string;
+    evidence?: { reference?: string; self_reported?: boolean };
+  }[];
   created_at: string;
   updated_at: string;
 }

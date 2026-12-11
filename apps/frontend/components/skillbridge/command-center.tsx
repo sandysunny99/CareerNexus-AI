@@ -860,6 +860,12 @@ function Applications({
               <span>
                 <strong>{a.job_title ?? a.job_id.slice(0, 8)}</strong>
                 {a.company && <span className="sb-muted sb-small"> · {a.company}</span>}
+                {a.origin && a.origin !== 'nexusflow' && (
+                  <span className="sb-muted sb-small"> · {ORIGIN_TEXT[a.origin] ?? a.origin}</span>
+                )}
+                {a.history.some((h) => h.status === 'SUBMITTED' && h.evidence?.self_reported) && (
+                  <span className="sb-muted sb-small"> · submission self-reported</span>
+                )}
               </span>
               <span className={pillClass(a.status)}>
                 {a.status.replace(/_/g, ' ').toLowerCase()}
@@ -893,6 +899,12 @@ function Applications({
     </section>
   );
 }
+
+const ORIGIN_TEXT: Record<string, string> = {
+  tracker: 'added in the tracker',
+  import: 'imported from the old tracker',
+  demo: 'demo',
+};
 
 // ------------------------------------------------------------------ page
 

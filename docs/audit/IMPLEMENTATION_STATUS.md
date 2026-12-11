@@ -30,7 +30,7 @@ Checked 2026-12-11; Phase 2 rows updated the same day on branch `claude/careerne
 |---|---|---|
 | Profile memory (`sb://` tree, L0/L1/L2, BM25 find) | Verified | unit tests; JSON files, single user |
 | Fit check (gates + 4 dimensions) | Verified | unit tests |
-| SkillBridge application tracker (JSON) | Verified · Duplicated | unit tests; overlaps upstream SQLite Kanban tracker and NexusFlow's pipeline records (ISSUE-17) |
+| SkillBridge application tracker | Verified | shares `cn_applications` with NexusFlow; one-time import of the old `applications.json`; unit tests. The upstream Kanban still has its own table until the next PR (ISSUE-17) |
 | Upstream Kanban tracker (SQLite, `/applications`) | Verified · Duplicated | upstream tests |
 | Follow-up reminders | Partial | computed on read; nothing schedules or notifies |
 | Outcome calibration | Partial | stores outcomes and shows a comparison; no model is fitted |

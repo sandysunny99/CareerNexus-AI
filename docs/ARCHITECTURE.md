@@ -52,11 +52,13 @@ apps/backend/data/skillbridge/      (or SKILLBRIDGE_DATA_DIR)
   memory/profile/…/*.json           profile entries
   memory/preferences/main.json
   memory/memories/outcomes/*.json
-  applications.json
+  applications.json.migrated        old tracker file, kept after its one-time import
   jds/ resumes/ labels.csv taxonomy.json   custom datasets
 ```
 
-The inherited Resume Matcher data (SQLite) lives in `apps/backend/data/` as before. Moving everything to Postgres +
+Applications live in the shared CareerNexus store, `apps/backend/data/careernexus/careernexus.db`
+(`cn_applications`), with NexusFlow's pipeline records. The inherited Resume Matcher data (SQLite) lives in
+`apps/backend/data/` as before. Moving everything to Postgres +
 pgvector for hosting is Phase 1 in `BUILD_SPEC.md`.
 
 ## Where the ideas came from

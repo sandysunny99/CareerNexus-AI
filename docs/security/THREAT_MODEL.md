@@ -30,4 +30,4 @@ upstream code); the user's trust that nothing is sent or submitted without appro
 ## Known gaps
 
 No authentication (single-user, loopback only: exposing the API on a LAN needs auth first). A timed-out task thread
-keeps running until its own I/O timeout. Scam detection is a pattern list. Three application stores (ISSUE-17).
+keeps running until its own I/O timeout. Scam detection is a pattern list. Two application stores until the Kanban moves (ISSUE-17).

@@ -7,49 +7,81 @@ and a dashboard shows the funnel. Ideas from ai-job-search-dev/ai-job-search
 applications that went quiet, outcomes written back as memory so later scoring
 can be calibrated, and an upskill heatmap across all tracked postings.
 
-Stored as one JSON file in the custom data dir (local, git-ignored).
+Storage (CareerNexus): the records live in the one application store,
+``cn_applications`` in ``careernexus.db``, next to the NexusFlow pipeline, so
+the tracker and the Agent Command Center show the same list. This module keeps
+the tracker's own words for statuses (saved, applied, interview, offer, hired,
+rejected, withdrawn) and maps them to the pipeline's. An older
+``applications.json`` is imported once and renamed ``applications.json.migrated``.
 """
 
 import hashlib
 import json
+import logging
+import os
+import threading
 import uuid
 from collections import Counter
 from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import func, select
+
+from app.careernexus import jobs as cn_jobs
+from app.careernexus.applications import record_by_user
+from app.careernexus.models import CareerApplication, JobPosting, utcnow
+from app.careernexus.state import ApplicationStatus as AS
+from app.careernexus.store import Store, get_store
 from app.skillbridge import profile_memory as mem
 from app.skillbridge.datasets import custom_dir
 from app.skillbridge.fit import evaluate_fit
+
+logger = logging.getLogger(__name__)
 
 STATUSES = ("saved", "applied", "interview", "offer", "hired", "rejected", "withdrawn")
 ACTIVE = ("saved", "applied", "interview", "offer")
 FOLLOW_UP_DAYS = 10
 MAX_APPLICATIONS = 1_000
 
+TO_PIPELINE: dict[str, AS] = {
+    "saved": AS.SHORTLISTED,
+    "applied": AS.SUBMITTED,
+    "interview": AS.INTERVIEWING,
+    "offer": AS.OFFER,
+    "hired": AS.HIRED,
+    "rejected": AS.REJECTED,
+    "withdrawn": AS.WITHDRAWN,
+}
+# Pipeline steps before submission all read as "saved" in the tracker.
+FROM_PIPELINE: dict[str, str] = {
+    **{str(s): "saved" for s in AS},
+    **{str(v): k for k, v in TO_PIPELINE.items()},
+}
+# "applied" set in the tracker is the person's own statement, and is labelled so.
+SELF_REPORTED = "self-reported in the application tracker"
+_import_lock = threading.Lock()
 
-def _path() -> Path:
+
+def _legacy_path() -> Path:
     return custom_dir() / "applications.json"
 
 
-def _load() -> list[dict[str, Any]]:
-    p = _path()
-    if not p.is_file():
-        return []
-    try:
-        return json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-
-
-def _save(apps: list[dict[str, Any]]) -> None:
-    p = _path()
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(apps, indent=2), encoding="utf-8")
+def _store() -> Store:
+    store = get_store()
+    _import_legacy(store)
+    return store
 
 
 def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def _naive(value: str | None) -> datetime:
+    if not value:
+        return utcnow()
+    dt = datetime.fromisoformat(value)
+    return dt.astimezone(UTC).replace(tzinfo=None) if dt.tzinfo else dt
 
 
 def job_key(company: str, role: str) -> str:
@@ -61,12 +93,61 @@ def job_key(company: str, role: str) -> str:
     return f"{full[:51].rstrip('-_')}-{digest}"
 
 
+def _evidence(note: str) -> dict[str, Any]:
+    return {"reference": note.strip()[:200] or SELF_REPORTED, "self_reported": True}
+
+
+def _events(history: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Pipeline history in tracker words; repeated "saved" steps collapse."""
+    out: list[dict[str, Any]] = []
+    for h in history:
+        status = FROM_PIPELINE.get(h.get("status", ""), "saved")
+        if out and out[-1]["status"] == status:
+            continue
+        out.append({"status": status, "at": h["at"], "note": h.get("note", "")})
+    return out
+
+
+def _to_dict(app: CareerApplication, job: JobPosting) -> dict[str, Any]:
+    return {
+        "id": app.id,
+        "key": app.key or job_key(job.company, job.title),
+        "company": job.company,
+        "role": job.title,
+        "url": job.apply_url or job.canonical_url or "",
+        "jd_text": job.description,
+        "deadline": app.deadline,
+        "status": FROM_PIPELINE.get(app.status, "saved"),
+        "pipeline_status": app.status,
+        "origin": app.origin,
+        "notes": app.notes or "",
+        "fit": app.fit,
+        "events": _events(app.history),
+        "created": app.created_at.isoformat(timespec="seconds"),
+        "updated": app.updated_at.isoformat(timespec="seconds"),
+    }
+
+
+def _load() -> list[dict[str, Any]]:
+    with _store().session() as s:
+        rows = s.execute(
+            select(CareerApplication, JobPosting).join(
+                JobPosting, JobPosting.id == CareerApplication.job_id
+            )
+        ).all()
+        return [_to_dict(a, j) for a, j in rows]
+
+
 def list_applications() -> list[dict[str, Any]]:
     return sorted(_load(), key=lambda a: a["updated"], reverse=True)
 
 
 def get_application(app_id: str) -> dict[str, Any] | None:
-    return next((a for a in _load() if a["id"] == app_id), None)
+    with _store().session() as s:
+        app = s.get(CareerApplication, app_id)
+        if app is None:
+            return None
+        return _to_dict(app, s.get(JobPosting, app.job_id))
 
 
 def _fit_snapshot(jd_text: str) -> dict[str, Any] | None:
@@ -75,6 +156,38 @@ def _fit_snapshot(jd_text: str) -> dict[str, Any] | None:
         return None
     fit = evaluate_fit(jd_text, text, mem.get_preferences())
     return {k: fit[k] for k in ("overall", "verdict", "ats_score", "gaps", "strengths")}
+
+
+def _new_record(
+    s: Any,
+    company: str,
+    role: str,
+    jd_text: str,
+    url: str,
+    *,
+    key: str,
+    origin: str,
+    app_id: str | None = None,
+) -> CareerApplication:
+    """Store the posting and an application for it; KeyError when already tracked."""
+    if s.scalar(select(CareerApplication.id).where(CareerApplication.key == key)):
+        raise KeyError(f"You already track {company} / {role}.")
+    raw = cn_jobs.manual_job(company, role, jd_text, url or None)
+    posting, _ = cn_jobs.upsert(s, raw, origin="manual")
+    if s.scalar(
+        select(CareerApplication.id).where(CareerApplication.job_id == posting.id)
+    ):
+        raise KeyError(f"You already track {company} / {role}.")
+    if app_id is None or s.get(CareerApplication, app_id) is not None:
+        app_id = uuid.uuid4().hex[:12]
+    app = CareerApplication(
+        id=app_id, job_id=posting.id, status=AS.SHORTLISTED, origin=origin, key=key,
+        history=[{"status": str(AS.SHORTLISTED), "at": utcnow().isoformat(),
+                  "by": "user", "note": "created"}],
+    )  # fmt: skip
+    s.add(app)
+    s.flush()
+    return app
 
 
 def create_application(
@@ -86,57 +199,47 @@ def create_application(
     deadline: str | None = None,
     status: str = "saved",
     notes: str = "",
+    origin: str = "tracker",
 ) -> dict[str, Any]:
     if status not in STATUSES:
         raise ValueError(f"status must be one of {', '.join(STATUSES)}")
     if deadline:
         date.fromisoformat(deadline)  # raises ValueError on bad input
-    apps = _load()
-    if len(apps) >= MAX_APPLICATIONS:
-        raise ValueError(f"At most {MAX_APPLICATIONS} applications.")
-    key = job_key(company, role)
-    if any(a["key"] == key for a in apps):
-        raise KeyError(f"You already track {company} / {role}.")
-    app = {
-        "id": uuid.uuid4().hex[:12],
-        "key": key,
-        "company": company.strip(),
-        "role": role.strip(),
-        "url": url.strip(),
-        "jd_text": jd_text,
-        "deadline": deadline,
-        "status": status,
-        "notes": notes,
-        "fit": _fit_snapshot(jd_text),
-        "events": [{"status": status, "at": _now(), "note": "created"}],
-        "created": _now(),
-        "updated": _now(),
-    }
-    apps.append(app)
-    _save(apps)
-    return app
+    fit = _fit_snapshot(jd_text)
+    with _store().session() as s:
+        if s.scalar(select(func.count(CareerApplication.id))) >= MAX_APPLICATIONS:
+            raise ValueError(f"At most {MAX_APPLICATIONS} applications.")
+        app = _new_record(s, company.strip(), role.strip(), jd_text, url.strip(),
+                          key=job_key(company, role), origin=origin)  # fmt: skip
+        app.notes, app.deadline, app.fit = notes, deadline, fit
+        if status != "saved":
+            new = TO_PIPELINE[status]
+            record_by_user(s, app, new, note="created",
+                           evidence=_evidence("") if new == AS.SUBMITTED else None)  # fmt: skip
+        return _to_dict(app, s.get(JobPosting, app.job_id))
 
 
 def update_application(
     app_id: str, *, status: str | None = None, note: str = "", notes: str | None = None
 ) -> dict[str, Any]:
-    apps = _load()
-    app = next((a for a in apps if a["id"] == app_id), None)
-    if app is None:
-        raise KeyError("Application not found.")
-    if status is not None:
-        if status not in STATUSES:
-            raise ValueError(f"status must be one of {', '.join(STATUSES)}")
-        if status != app["status"]:
-            app["status"] = status
-            app["events"].append({"status": status, "at": _now(), "note": note})
-            if status in ("interview", "offer", "hired", "rejected"):
-                _remember(app, status, note)
-    if notes is not None:
-        app["notes"] = notes[:5000]
-    app["updated"] = _now()
-    _save(apps)
-    return app
+    if status is not None and status not in STATUSES:
+        raise ValueError(f"status must be one of {', '.join(STATUSES)}")
+    with _store().session() as s:
+        app = s.get(CareerApplication, app_id)
+        if app is None:
+            raise KeyError("Application not found.")
+        changed = status is not None and FROM_PIPELINE.get(app.status) != status
+        if changed:
+            new = TO_PIPELINE[status]
+            record_by_user(s, app, new, note=note,
+                           evidence=_evidence(note) if new == AS.SUBMITTED else None)  # fmt: skip
+        if notes is not None:
+            app.notes = notes[:5000]
+        app.updated_at = utcnow()
+        out = _to_dict(app, s.get(JobPosting, app.job_id))
+    if changed and status in ("interview", "offer", "hired", "rejected"):
+        _remember(out, status, note)
+    return out
 
 
 def _remember(app: dict[str, Any], status: str, note: str) -> None:
@@ -154,10 +257,78 @@ def _remember(app: dict[str, Any], status: str, note: str) -> None:
 
 
 def delete_application(app_id: str) -> bool:
-    apps = _load()
-    kept = [a for a in apps if a["id"] != app_id]
-    _save(kept)
-    return len(kept) != len(apps)
+    """Remove the application record. The stored posting stays (runs may cite it)."""
+    with _store().session() as s:
+        app = s.get(CareerApplication, app_id)
+        if app is None:
+            return False
+        s.delete(app)
+        return True
+
+
+def import_legacy() -> None:
+    """Run the one-time import now (the API calls this at startup)."""
+    _store()
+
+
+def _import_legacy(store: Store) -> None:
+    """Move an older ``applications.json`` into the store once, then rename it."""
+    path = _legacy_path()
+    if not path.is_file():
+        return
+    with _import_lock:
+        if not path.is_file():
+            return
+        try:
+            records = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(records, list):
+                raise ValueError("not a list")
+        except (OSError, ValueError) as exc:
+            logger.warning("Could not read %s, leaving it in place: %s", path, exc)
+            return
+        imported = skipped = 0
+        with store.session() as s:
+            for r in records:
+                try:
+                    _import_one(s, r)
+                    imported += 1
+                except (KeyError, ValueError, TypeError, AttributeError) as exc:
+                    skipped += 1
+                    logger.warning("Skipped a tracker record during import: %s", exc)
+        os.replace(path, path.with_name(path.name + ".migrated"))
+        logger.info("Imported %d tracker records (%d skipped)", imported, skipped)
+
+
+def _import_one(s: Any, r: dict[str, Any]) -> None:
+    """One old record. Everything is parsed before anything is written."""
+    company, role = str(r["company"]), str(r["role"])
+    history = []
+    events = r.get("events") or [
+        {"status": r.get("status", "saved"), "at": r.get("created")}
+    ]
+    for e in events:
+        status = TO_PIPELINE.get(e.get("status"), AS.SHORTLISTED)
+        entry: dict[str, Any] = {"status": str(status), "at": _naive(e.get("at")).isoformat(),
+                                 "by": "user"}  # fmt: skip
+        if e.get("note"):
+            entry["note"] = str(e["note"])[:500]
+        if status == AS.SUBMITTED:
+            entry["evidence"] = {"reference": "imported from the SkillBridge tracker "
+                                 "(marked applied by you)", "self_reported": True}  # fmt: skip
+        history.append(entry)
+    deadline = r.get("deadline")
+    if deadline:
+        date.fromisoformat(deadline)
+    created, updated = _naive(r.get("created")), _naive(r.get("updated"))
+    app = _new_record(s, company, role, str(r.get("jd_text", "")), str(r.get("url", "")),
+                      key=r.get("key") or job_key(company, role),
+                      origin="import", app_id=r.get("id"))  # fmt: skip
+    app.history = history
+    app.status = TO_PIPELINE.get(r.get("status"), AS.SHORTLISTED)
+    app.notes = str(r.get("notes") or "")[:5000]
+    app.deadline = deadline
+    app.fit = r.get("fit") if isinstance(r.get("fit"), dict) else None
+    app.created_at, app.updated_at = created, updated
 
 
 def dashboard(today: date | None = None) -> dict[str, Any]:
@@ -298,8 +469,19 @@ def upskill(
     }
 
 
-def clear_applications() -> None:
-    _path().unlink(missing_ok=True)
+def clear_applications(origin: str = "demo") -> int:
+    """Delete the records that came from ``origin`` (the demo by default).
+
+    The store also holds NexusFlow pipeline records and your own, so a demo
+    reset never removes those.
+    """
+    with _store().session() as s:
+        rows = s.scalars(
+            select(CareerApplication).where(CareerApplication.origin == origin)
+        ).all()
+        for row in rows:
+            s.delete(row)
+        return len(rows)
 
 
 def load_demo(today: date | None = None) -> dict[str, Any]:
@@ -314,8 +496,9 @@ def load_demo(today: date | None = None) -> dict[str, Any]:
     made = []
     for item in demo["applications"]:
         app = create_application(
-            item["company"], item["role"], ds.jds[item["jd"]], status="saved"
-        )
+            item["company"], item["role"], ds.jds[item["jd"]], status="saved",
+            origin="demo",
+        )  # fmt: skip
         for status in item["history"]:
             update_application(app["id"], status=status, note="demo")
         made.append(app["id"])

@@ -212,6 +212,20 @@ async def isolated_backend_state(
             drop_postgres_schema(test_db.schema)
 
 
+@pytest.fixture(autouse=True)
+def fresh_careernexus_store() -> Iterator[None]:
+    """Drop the cached CareerNexus store so each test opens one in its own data dir.
+
+    The SkillBridge tracker keeps its records in that store; without this a
+    store created by an earlier test (in that test's temp dir) would be reused.
+    """
+    from app.careernexus.store import set_store
+
+    set_store(None)
+    yield
+    set_store(None)
+
+
 # ---------------------------------------------------------------------------
 # Sample resume data — full ResumeData-compatible dict
 # ---------------------------------------------------------------------------

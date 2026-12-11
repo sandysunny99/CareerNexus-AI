@@ -226,4 +226,41 @@ describe('CommandCenter', () => {
     expect(screen.getByText('reworded')).toBeTruthy();
     expect(screen.getByText(/from: - Built APIs serving 40 teams/)).toBeTruthy();
   });
+
+  it('labels tracker records and self-reported submissions', async () => {
+    mockApi({
+      'GET /integrations/status': STATUS,
+      'GET /agents/runs': { runs: [] },
+      'GET /approvals': { approvals: [] },
+      'GET /career/job-sources': { sources: [] },
+      'GET /career/applications': {
+        applications: [
+          {
+            id: 'a1', job_id: 'j1', job_title: 'Data Engineer', company: 'Example Analytics',
+            resume_version_id: null, origin: 'tracker', status: 'SUBMITTED',
+            history: [
+              { status: 'SHORTLISTED', at: '2026-12-11T10:00:00', by: 'user' },
+              {
+                status: 'SUBMITTED', at: '2026-12-11T11:00:00', by: 'user',
+                evidence: { reference: 'self-reported in the application tracker', self_reported: true },
+              },
+            ],
+            created_at: '2026-12-11T10:00:00', updated_at: '2026-12-11T11:00:00',
+          },
+          {
+            id: 'a2', job_id: 'j2', job_title: 'Backend Engineer', company: 'Example Robotics',
+            resume_version_id: 'rv1', origin: 'nexusflow', status: 'READY_FOR_REVIEW',
+            history: [], created_at: '2026-12-11T10:00:00', updated_at: '2026-12-11T10:00:00',
+          },
+        ],
+      },
+    }); // prettier-ignore
+    render(<CommandCenter />);
+    expect(await screen.findByText(/submission self-reported/)).toBeTruthy();
+    expect(screen.getByText('submitted')).toBeTruthy();
+    expect(screen.getAllByText(/submission self-reported/)).toHaveLength(1);
+    expect(screen.getByText(/added in the tracker/)).toBeTruthy();
+    expect(screen.getByText('ready for review')).toBeTruthy();
+    expect(screen.getAllByText(/added in the tracker/)).toHaveLength(1);
+  });
 });

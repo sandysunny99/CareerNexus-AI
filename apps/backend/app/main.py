@@ -2,7 +2,8 @@
 
 Modified for SkillBridge ATS (2026-11-10): mounts the skillbridge router.
 Modified for CareerNexus AI (2026-12-11): mounts the careernexus router and starts
-the opt-in schedule runner (CAREERNEXUS_SCHEDULER=on) with the API.
+the opt-in schedule runner (CAREERNEXUS_SCHEDULER=on) with the API, and moves an
+old SkillBridge applications.json into the shared application store once.
 """
 
 import asyncio
@@ -83,6 +84,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     from app.careernexus import runtime as careernexus_runtime
 
     careernexus_runtime.start_scheduler()
+    # One application store: import an old SkillBridge applications.json once.
+    try:
+        from app.skillbridge import applications as sb_applications
+
+        await asyncio.to_thread(sb_applications.import_legacy)
+    except Exception:
+        logger.exception("Could not import the old SkillBridge application tracker")
     # PDF renderer uses lazy initialization - will initialize on first use
     yield
     await _shutdown()

@@ -94,6 +94,10 @@ The owner asked to analyse three repos and fold their features into one app. Eac
     single-instance. APScheduler 3.11.3 (stable); 4.x is still a pre-release.
 29. **CI on pull requests.** Upstream deliberately has no PR gate; the owner asked for one. Publishing stays manual
     (`docker-publish.yml`, dry run by default). Actions are pinned to commit SHAs.
+32. **One application store, in two steps (owner's choice).** `cn_applications` in `careernexus.db` is the record for
+    applications. Step 1 moves the SkillBridge tracker onto it (old file imported once, then renamed); step 2 moves
+    the upstream Kanban. "Applied" set by hand is the person's own statement: it is stored as SUBMITTED with evidence
+    marked `self_reported`, and the Command Center says so. Agents still need a confirmation reference.
 31. **AI rewording is per run, per bullet, and capped.** Off by default; a run opts in. Only bullets are sent, never the
     name, contact lines or the job description, so no extra profile data reaches the provider. One call per run, guarded
     by a usage row written before the call. A bullet is accepted only if it keeps every number, name, tool and skill and

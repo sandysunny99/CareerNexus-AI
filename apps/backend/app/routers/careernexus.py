@@ -19,7 +19,7 @@ from sqlalchemy import select
 from app.careernexus import ai_rewrite, job_sources, jobs, runtime
 from app.careernexus import approvals as approvals_mod
 from app.careernexus import scheduler as sched_mod
-from app.careernexus.applications import advance, application_dict
+from app.careernexus.applications import application_dict, record_by_user
 from app.careernexus.matching import match_posting
 from app.careernexus.models import (
     ApprovalRequest,
@@ -440,18 +440,17 @@ async def get_application(app_id: str) -> dict[str, Any]:
 
 @router.post("/career/applications/{app_id}/status")
 async def change_application_status(app_id: str, body: StatusChange) -> dict[str, Any]:
-    """The user records what happened. SUBMITTED needs a confirmation reference."""
-    if body.status in (ApplicationStatus.SUBMITTING, ApplicationStatus.APPROVED):
-        raise HTTPException(status_code=409,
-                            detail=f"{body.status} is set by the approval flow, not by hand.")  # fmt: skip
+    """The user records what happened (``state.USER_SETTABLE``).
+
+    SUBMITTED needs a confirmation reference; the approval flow's own steps
+    (PREPARING to SUBMITTING) can't be set by hand.
+    """
     with runtime.store().session() as s:
         a = s.get(CareerApplication, app_id)
         if a is None:
             raise _not_found("Application")
         try:
-            advance(
-                s, a, body.status, by="user", evidence=body.evidence, note=body.note
-            )
+            record_by_user(s, a, body.status, evidence=body.evidence, note=body.note)
         except InvalidTransition as exc:
             raise HTTPException(status_code=409, detail=str(exc)) from exc
         return application_dict(a)

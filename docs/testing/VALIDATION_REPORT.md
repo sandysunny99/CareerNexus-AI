@@ -75,6 +75,16 @@ DISCOVERED → SHORTLISTED → PREPARING → READY_FOR_REVIEW → APPROVED → S
 
 Not run: a call to a real paid provider (no key in this environment, and provider hosts are blocked by its proxy).
 
+## One application store, step 1 (2026-12-11, branch `claude/careernexus-one-application-store`)
+
+| Check | Result |
+|---|---|
+| `tests/unit/test_careernexus_one_store.py` | **6 passed**. Tracker and run records show in one list. Picking "saved" again does not pull a run's READY_FOR_REVIEW record back. Tracker "applied" is stored as SUBMITTED with `self_reported` evidence. A person can't set APPROVED, and can't set SUBMITTED without a reference unless one was given before; corrections and HIRED work. The old `applications.json` is imported once (ids, history, notes, fit, deadline kept; a broken record skipped; file renamed `.migrated`); a demo reset removes only demo records; an older database file gets the new columns |
+| Existing SkillBridge tracker tests (`tests/unit/test_skillbridge.py`) | pass unchanged on the new store |
+| Backend suite | **2,111 passed, 7 skipped, 2 failed** (the 2 known container-font PDF tests) |
+| Frontend | lint, typecheck and Swiss guard clean; **1,690 tests** passed (1 new); `npm run build` passes |
+| Browser | Backend started with a synthetic old `applications.json` (2 records): it was imported at startup and renamed. A run on an imported posting reached READY_FOR_REVIEW. The SkillBridge Applications page showed all 3 (the run's card says "From an agent run · ready for review"); setting Example Cloud to "applied" there showed on `/agents` as "submitted" with "imported from the old tracker · submission self-reported". No console errors |
+
 ## Not verified
 - The scheduler inside a long-running API process (unit tests cover the lease and firing, not hours of uptime).
 - Windows. Everything is standard-library paths and SQLite, but nothing was run on Windows here.

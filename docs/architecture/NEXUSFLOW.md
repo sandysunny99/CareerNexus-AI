@@ -80,6 +80,25 @@ from the current data. A changed payload, a second use or an expired approval (3
 
 A missing key or source turns off only that feature. `GET /integrations/status` reports the modes without calling out.
 
+## One application store
+
+`cn_applications` holds every application: records a run creates (`origin` nexusflow), ones added by hand in the
+SkillBridge tracker (`tracker`), the old `applications.json` (`import`, once, at startup) and the demo (`demo`). The
+tracker keeps its own words for statuses and maps them:
+
+| Tracker | Pipeline |
+|---|---|
+| saved | SHORTLISTED (every step before submission also reads as "saved") |
+| applied | SUBMITTED, with evidence marked `self_reported` |
+| interview / offer / hired | INTERVIEWING / OFFER / HIRED |
+| rejected / withdrawn | REJECTED / WITHDRAWN |
+
+Agents move records only along `APPLICATION_TRANSITIONS`. A person may set `USER_SETTABLE` statuses (SHORTLISTED,
+SUBMITTED, INTERVIEWING, OFFER, HIRED, REJECTED, WITHDRAWN) from any status, so mistakes can be corrected; the
+approval flow's own steps can't be set by hand, and SUBMITTED needs a reference unless an earlier entry had one. The
+demo reset removes only demo records. Newer columns are added to an existing database file on open
+(`store.add_missing_columns`). The upstream Kanban (`/tracker`) still has its own table; moving it is the next step.
+
 ## AI rewording and cost tracking
 
 Off unless a run asks for it (`ai_rewrite: true`, the "Reword my bullets with AI" box) and a chat model is configured
@@ -111,4 +130,4 @@ one process fires schedules. Schedules run at most hourly, with `coalesce` and `
 ## Not built yet
 
 AI for other steps (cover letters, answers), Gmail and Calendar, company research, a run graph view, Adzuna,
-merging the three application trackers, and LangGraph. See [IMPLEMENTATION_GAP_ANALYSIS.md](../audit/IMPLEMENTATION_GAP_ANALYSIS.md).
+moving the Kanban board onto the shared application store, and LangGraph. See [IMPLEMENTATION_GAP_ANALYSIS.md](../audit/IMPLEMENTATION_GAP_ANALYSIS.md).

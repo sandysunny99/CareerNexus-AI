@@ -334,6 +334,14 @@ export function ApplicationsSection({ run }: { run: Run }) {
                     <li key={a.id}>
                       <b>{a.company}</b>
                       <div className="sb-small">{a.role}</div>
+                      {a.origin === 'nexusflow' && (
+                        <div className="sb-small sb-muted">
+                          From an agent run
+                          {a.pipeline_status && a.pipeline_status !== 'SHORTLISTED'
+                            ? ` · ${a.pipeline_status.replace(/_/g, ' ').toLowerCase()}`
+                            : ''}
+                        </div>
+                      )}
                       {a.fit && (
                         <div className="sb-small sb-muted">
                           Fit {a.fit.overall} · {a.fit.verdict}

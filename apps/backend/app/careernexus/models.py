@@ -208,6 +208,14 @@ class CareerApplication(CNBase):
     resume_version_id: Mapped[str | None] = mapped_column(String, nullable=True)
     status: Mapped[str] = mapped_column(String, index=True)
     history: Mapped[list[Any]] = mapped_column(default=list)
+    # Where the record came from: nexusflow (a run), tracker (added by hand in the
+    # SkillBridge tracker), import (the old applications.json) or demo.
+    origin: Mapped[str] = mapped_column(String, default="nexusflow")
+    # The tracker's company/role dedup key (``skillbridge.applications.job_key``).
+    key: Mapped[str | None] = mapped_column(String, nullable=True, index=True)
+    notes: Mapped[str] = mapped_column(Text, default="")
+    deadline: Mapped[str | None] = mapped_column(String, nullable=True)  # YYYY-MM-DD
+    fit: Mapped[dict[str, Any] | None] = mapped_column(nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 

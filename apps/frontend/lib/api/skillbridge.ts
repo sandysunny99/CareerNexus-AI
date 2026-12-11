@@ -223,6 +223,10 @@ export interface Application {
   } | null;
   events: { status: string; at: string; note: string }[];
   updated: string;
+  /** The shared pipeline status (CareerNexus), e.g. READY_FOR_REVIEW while "saved". */
+  pipeline_status?: string;
+  /** nexusflow (a run), tracker (added here), import (old file) or demo. */
+  origin?: string;
 }
 
 export interface ApplicationsDashboard {

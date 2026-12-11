@@ -70,6 +70,7 @@ class ApplicationStatus(StrEnum):
     SUBMISSION_UNKNOWN = "SUBMISSION_UNKNOWN"
     INTERVIEWING = "INTERVIEWING"
     OFFER = "OFFER"
+    HIRED = "HIRED"
     REJECTED = "REJECTED"
     WITHDRAWN = "WITHDRAWN"
 
@@ -85,16 +86,41 @@ APPLICATION_TRANSITIONS: dict[ApplicationStatus, set[ApplicationStatus]] = {
     _A.SUBMISSION_UNKNOWN: {_A.SUBMITTED, _A.APPROVED, _A.WITHDRAWN},
     _A.SUBMITTED: {_A.INTERVIEWING, _A.REJECTED, _A.OFFER, _A.WITHDRAWN},
     _A.INTERVIEWING: {_A.OFFER, _A.REJECTED, _A.WITHDRAWN},
-    _A.OFFER: {_A.WITHDRAWN},
+    _A.OFFER: {_A.HIRED, _A.REJECTED, _A.WITHDRAWN},
+    _A.HIRED: set(),
     _A.REJECTED: set(),
     _A.WITHDRAWN: set(),
 }
 # Moving to these needs evidence (a confirmation reference); never inferred.
 EVIDENCE_REQUIRED = {_A.SUBMITTED}
+# What a person may set by hand on their own record, from any status: they are the
+# authority on what happened (and may correct a mistake). The approval flow owns
+# PREPARING, READY_FOR_REVIEW, APPROVED and SUBMITTING; evidence rules still apply.
+USER_SETTABLE = {
+    _A.SHORTLISTED, _A.SUBMITTED, _A.INTERVIEWING, _A.OFFER, _A.HIRED,
+    _A.REJECTED, _A.WITHDRAWN,
+}  # fmt: skip
 
 
 class InvalidTransition(ValueError):
     """A status change the state machine does not allow."""
+
+
+def check_user_transition(
+    new: ApplicationStatus, evidence: dict[str, Any] | None, *, has_evidence: bool
+) -> None:
+    """A change the person makes by hand. ``has_evidence``: SUBMITTED was already evidenced."""
+    if new not in USER_SETTABLE:
+        raise InvalidTransition(f"{new} is set by the approval flow, not by hand.")
+    if (
+        new in EVIDENCE_REQUIRED
+        and not has_evidence
+        and not (evidence and evidence.get("reference"))
+    ):
+        raise InvalidTransition(
+            f"Moving to {new} needs evidence: a confirmation reference "
+            "(confirmation email id, portal reference or screenshot path)."
+        )
 
 
 def check_task_transition(old: TaskStatus, new: TaskStatus) -> None:

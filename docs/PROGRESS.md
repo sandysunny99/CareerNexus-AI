@@ -127,3 +127,10 @@ Merged ideas from volcengine/OpenViking, AienTech/dossier (both AGPL-3.0, ideas 
 - Optional per-run AI rewording of experience bullets; each reworded bullet must keep its facts, and the validator checks it again.
 - One model call per run, per-run and daily cost caps, tokens and cost stored per call and shown in the Command Center.
 - Tests: unit tests with a fake model, a LiteLLM contract test over respx, and a browser check against a local stub model.
+
+## 2026-12-11: one application store, step 1 (branch `claude/careernexus-one-application-store`)
+
+- The SkillBridge tracker reads and writes `cn_applications`, the same table as NexusFlow; both screens show one list.
+- The old `applications.json` is imported once at startup and renamed `.migrated`.
+- Person-made status changes follow `USER_SETTABLE`; tracker "applied" is stored as self-reported. New `HIRED` status.
+- Next: the upstream Kanban board moves onto the same store.

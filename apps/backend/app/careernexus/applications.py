@@ -7,7 +7,11 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.careernexus.models import CareerApplication, utcnow
-from app.careernexus.state import ApplicationStatus, check_application_transition
+from app.careernexus.state import (
+    ApplicationStatus,
+    check_application_transition,
+    check_user_transition,
+)
 
 
 def get_or_create(session: Session, job_id: str) -> CareerApplication:
@@ -42,6 +46,17 @@ def advance(
     if old == new:
         return app
     check_application_transition(old, new, evidence)
+    return _move(app, new, by=by, evidence=evidence, note=note)
+
+
+def _move(
+    app: CareerApplication,
+    new: ApplicationStatus,
+    *,
+    by: str,
+    evidence: dict[str, Any] | None,
+    note: str,
+) -> CareerApplication:
     app.status = new
     app.updated_at = utcnow()
     entry: dict[str, Any] = {
@@ -55,6 +70,31 @@ def advance(
         entry["note"] = note[:500]
     app.history = [*app.history, entry]
     return app
+
+
+def submission_evidenced(app: CareerApplication) -> bool:
+    return any(
+        e.get("status") == "SUBMITTED" and e.get("evidence") for e in app.history
+    )
+
+
+def record_by_user(
+    session: Session,
+    app: CareerApplication,
+    new: ApplicationStatus,
+    *,
+    evidence: dict[str, Any] | None = None,
+    note: str = "",
+) -> CareerApplication:
+    """A change the person makes on their own record (``state.USER_SETTABLE``).
+
+    Any status may move to a user-settable one, so mistakes can be corrected;
+    SUBMITTED still needs a reference unless an earlier entry already had one.
+    """
+    if ApplicationStatus(app.status) == new:
+        return app
+    check_user_transition(new, evidence, has_evidence=submission_evidenced(app))
+    return _move(app, new, by="user", evidence=evidence, note=note)
 
 
 def advance_through(
@@ -77,6 +117,7 @@ def application_dict(a: CareerApplication) -> dict[str, Any]:
         "id": a.id,
         "job_id": a.job_id,
         "resume_version_id": a.resume_version_id,
+        "origin": a.origin,
         "status": a.status,
         "history": a.history,
         "created_at": a.created_at.isoformat(),

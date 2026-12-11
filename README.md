@@ -61,7 +61,7 @@ and PDF export are still available under "Resume tailoring". See [THIRD_PARTY_NO
 
 ## Run it locally (Windows / macOS / Linux)
 
-Requirements: [uv](https://docs.astral.sh/uv/) (installs Python 3.14 for you) and Node.js 22+.
+Requirements: [uv](https://docs.astral.sh/uv/) (installs Python 3.14 for you) and Node.js 24.22.1 (pinned in `.nvmrc`, `package.json` engines and the Dockerfile).
 
 ```bash
 # terminal 1: backend on :8000

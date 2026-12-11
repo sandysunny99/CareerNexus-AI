@@ -1,7 +1,7 @@
 [project]
-name = "rm-backend"
+name = "careernexus-backend"
 version = "1.4.0"
-description = "Resume Matcher Backend API"
+description = "CareerNexus AI backend API (built on Resume Matcher)"
 requires-python = ">=3.14"
 dependencies = [
     "fastapi==0.162.0",
@@ -16,19 +16,23 @@ dependencies = [
     "cryptography==50.0.2",
     "httpx==0.28.1",
     "PyJWT[crypto]==2.15.1",
-    "litellm==1.108.0",
+    "litellm==1.109.1",
     "markitdown[docx,pdf]==0.1.9",
     "pdfminer.six==20260107",
     "playwright==1.64.1",
     "python-docx==1.2.0",
     "python-dotenv==1.2.4",
     "mcp==2.3.0",
+    "apscheduler==3.11.3",
 ]
 
 [project.scripts]
 app = "app.main:main"
 resume-matcher-mcp = "app.mcp_server.server:main"
 resume-matcher = "app.mcp_server.cli:main"
+# CareerNexus names; the resume-matcher names above stay as compatibility aliases.
+careernexus-mcp = "app.mcp_server.server:main"
+careernexus = "app.mcp_server.cli:main"
 
 [project.optional-dependencies]
 dev = [

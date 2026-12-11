@@ -1,6 +1,8 @@
 services:
   resume-matcher:
-    image: ghcr.io/srbhr/resume-matcher
+    # CareerNexus AI: own image name (was ghcr.io/srbhr/resume-matcher). The service key
+    # stays "resume-matcher" so docker-compose.postgres.yml and existing volumes keep working.
+    image: ghcr.io/sandysunny99/careernexus-ai
     build:
       context: .
       # Optional, for slow networks (empty by default = no change):
@@ -9,7 +11,7 @@ services:
         - DEBIAN_MIRROR=${DEBIAN_MIRROR:-}
         - DEBIAN_SECURITY_MIRROR=${DEBIAN_SECURITY_MIRROR:-}
         - PIP_INDEX_URL=${PIP_INDEX_URL:-}
-    container_name: resume-matcher
+    container_name: careernexus-ai
     ports:
       # Reachable from this machine only. To open it from a phone or another computer,
       # set BIND_ADDRESS=0.0.0.0 and add the address you will use to ALLOWED_HOSTS.

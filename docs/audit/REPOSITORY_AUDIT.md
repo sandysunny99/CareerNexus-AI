@@ -113,7 +113,7 @@ evidence and fixes are in [`ISSUES_AND_FIXES.md`](ISSUES_AND_FIXES.md).
 | `AGENTS.md` | CareerNexus safety rules for coding agents (no real applications, no personal data, approvals) |
 | `.gitignore` | ignore future CareerNexus runtime data (`apps/backend/data/careernexus/`) and common personal-document folders |
 | `THIRD_PARTY_NOTICES.md` | n8n template provenance; research repos reviewed as ideas only |
+| `.github/workflows/docker-publish.yml` | manual-only, dry run by default, own image name (ISSUE-01, approved by the owner) |
 
-Not changed on purpose (needs the owner's say-so, see ISSUES_AND_FIXES): `.github/workflows/` (the repo's own agent
-rules forbid edits without an explicit request), Docker build files, dependency versions, upstream `SECURITY.md`,
+Not changed on purpose (needs the owner's say-so, see ISSUES_AND_FIXES): Docker build files, dependency versions, upstream `SECURITY.md`,
 `FUNDING.yml` and `CODE_OF_CONDUCT.md`.

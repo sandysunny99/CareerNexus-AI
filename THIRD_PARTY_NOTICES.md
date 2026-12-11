@@ -13,6 +13,7 @@ SkillBridge ATS is a fork of **Resume Matcher**.
 - `apps/frontend/app/layout.tsx`: product title and description.
 - `apps/frontend/scripts/swiss-guard.mjs`: skips the SkillBridge pages, which have their own theme.
 - `apps/frontend/app/(default)/page.tsx`: moved to `app/(default)/classic/page.tsx`.
+- `.github/workflows/docker-publish.yml`: manual runs only, dry run by default, own image name (CareerNexus AI, 2026-12-11).
 - `README.md`: replaced with the SkillBridge README. The original is kept at `docs/UPSTREAM_README.md`.
 
 ## New code (original work, same Apache-2.0 licence)

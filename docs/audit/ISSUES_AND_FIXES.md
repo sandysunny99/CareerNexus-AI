@@ -5,7 +5,7 @@ misleads), **Low** (hygiene). "Fixed here" means changed in branch `claude/caree
 
 | ID | Severity | Title | Status |
 |---|---|---|---|
-| ISSUE-01 | High | Docker publish workflow runs on every push to `main` and targets the upstream image | Open, needs owner OK |
+| ISSUE-01 | High | Docker publish workflow runs on every push to `main` and targets the upstream image | Fixed here (owner approved 2026-12-11) |
 | ISSUE-02 | Medium | `docker-compose.yml` names the upstream image | Open |
 | ISSUE-03 | High | `filelock 4.2.1` has 30 published advisories | Open |
 | ISSUE-04 | High | `dompurify ≤ 3.4.18` (frontend) has a high advisory | Open |
@@ -27,7 +27,7 @@ misleads), **Low** (hygiene). "Fixed here" means changed in branch `claude/caree
 - **Evidence:** Actions run 48737094303 (push to `main`, 2026-12-11) failed at *Build and push*. The `images:` list is
   `ghcr.io/srbhr/resume-matcher`, which this repository cannot write to.
 - **Root cause:** inherited upstream release workflow; triggers on `push: main` and `v*.*.*` tags.
-- **Fix (not applied: the repo's agent rules forbid workflow edits without an explicit request):** make it
+- **Fix (applied in this branch after the owner approved it):** make it
   `workflow_dispatch` only, default `dry_run: true`, and set `images:` to `ghcr.io/sandysunny99/careernexus-ai`. Or delete it
   until a release is wanted. Every push to `main` until then produces a failed run and burns Actions minutes.
 - **Validate:** push to `main` creates no run; a manual dry run builds both architectures.

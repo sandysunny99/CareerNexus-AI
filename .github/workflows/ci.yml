@@ -1,0 +1,117 @@
+# CareerNexus AI continuous integration: checks only, never publishes anything.
+# Image publication is the separate, manual docker-publish.yml.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (lint, tests, lock, audit, licences)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/backend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.14"
+      - name: Install
+        run: uv sync --extra dev
+      - name: Lint and format check
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      - name: Chromium for the PDF tests
+        run: uv run playwright install --with-deps chromium
+      - name: Tests
+        run: uv run pytest -q
+      - name: Hash-locked install matches the Docker image step
+        run: |
+          uv venv /tmp/lockcheck --python 3.14 --seed
+          /tmp/lockcheck/bin/pip install --require-hashes --no-deps -r requirements-lock.txt
+          /tmp/lockcheck/bin/pip check
+      - name: Vulnerability audit (lockfile)
+        run: uvx pip-audit==2.10.1 -r requirements-lock.txt --no-deps --disable-pip --progress-spinner off
+      - name: Licence policy
+        run: uv run python ../../scripts/check_licenses.py python
+      - name: CycloneDX SBOM (Python)
+        run: uvx --from cyclonedx-bom==9.0.2 cyclonedx-py requirements requirements-lock.txt --of JSON -o ../../sbom-python.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-python
+          path: sbom-python.cdx.json
+
+  frontend:
+    name: Frontend (lint, types, tests, build, audit, licences)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: apps/frontend/package-lock.json
+      - name: Install from lockfile
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+      - name: Vulnerability audit
+        run: npm audit --audit-level=high
+      - name: Licence policy
+        run: python3 ../../scripts/check_licenses.py npm package-lock.json
+      - name: CycloneDX SBOM (npm)
+        run: npm sbom --sbom-format cyclonedx --omit dev > ../../sbom-npm.cdx.json
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-npm
+          path: sbom-npm.cdx.json
+
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: detect-secrets against the reviewed baseline
+        run: |
+          git ls-files -z | xargs -0 uvx --from detect-secrets==1.5.0 detect-secrets-hook \
+            --baseline .secrets.baseline \
+            --exclude-files '(package-lock\.json|requirements-lock\.txt|\.(webp|png|pdf|svg)$)'
+
+  docker:
+    name: Docker build (no push)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build image
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: Dockerfile
+          push: false
+          platforms: linux/amd64
+          tags: careernexus-ai:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

@@ -41,5 +41,27 @@ The ideas below were re-implemented from scratch. No code was copied from them.
   `docs/research/OPEN_SOURCE_RESEARCH.md`. No code was copied from them; AGPL-3.0 projects (OpenViking, dossier,
   career-os) are ideas only.
 
+## Modified in CareerNexus Phase 2 (2026-12-11)
+- `apps/backend/pyproject.toml`, `requirements.txt`, `requirements-lock.txt`: package renamed `careernexus-backend`;
+  litellm 1.109.1, filelock 4.3.3, apscheduler 3.11.3 added. Old CLI names (`resume-matcher`, `resume-matcher-mcp`)
+  are kept as aliases next to `careernexus` and `careernexus-mcp`.
+- `apps/frontend/package.json`, `package-lock.json`: package renamed `careernexus-ui`; dompurify 3.5.1.
+- `docker-compose.yml`: image and container name changed; the service key stays `resume-matcher` for compatibility.
+- `.github/workflows/docker-publish.yml`: actions pinned to commit SHAs. `.github/workflows/ci.yml` is new.
+
 ## New dependencies
-None. The SkillBridge engine uses only the Python standard library and the base's existing packages.
+- `apscheduler==3.11.3` (MIT) and its dependency `tzlocal` (MIT): in-process scheduler for user-created schedules.
+
+## Dependency licences that are not on the permissive allowlist
+These ship as unmodified third-party packages, not as copied code. Each is a reviewed exception in
+`compliance/license-policy.json`, and `scripts/check_licenses.py` fails CI on any new one.
+
+| Package | Licence | Why it is acceptable |
+|---|---|---|
+| certifi (Python) | MPL-2.0 | Unmodified CA bundle; MPL file-level copyleft applies only if certifi's own files are changed. |
+| tqdm (Python) | MPL-2.0 AND MIT | Unmodified; same as above. |
+| psycopg, psycopg-binary (Python) | LGPL-3.0 | Optional PostgreSQL backend, used as a dynamically imported library, unmodified. |
+| pypdfium2 (Python) | Apache-2.0 OR BSD-3-Clause with PDFium's bundled notices | Permissive; listed because its metadata is not a single SPDX id. |
+| @img/sharp-* (npm) | LGPL-3.0-or-later (libvips binaries) | Next.js image optimisation; prebuilt shared libraries, unmodified and replaceable. |
+| @fontsource/noto-* (npm) | OFL-1.1 | Fonts bundled unmodified; OFL allows bundling with software. |
+| caniuse-lite (npm) | CC-BY-4.0 | Browser-support data used by build tools; attribution: caniuse.com, Alexis Deveria. |

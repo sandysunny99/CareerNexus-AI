@@ -22,6 +22,7 @@ misleads), **Low** (hygiene). "Fixed here" means changed in branch `claude/caree
 | ISSUE-15 | High | Docker build failed at `pip check`: litellm 1.108.0 needs `filelock<4`, the lock pinned 4.2.1 | Fixed in Phase 2 (litellm 1.109.1 allows `filelock<5`; hashes and `pip check` kept) |
 | ISSUE-16 | Medium | No CI on pull requests | Fixed in Phase 2 (`.github/workflows/ci.yml`) |
 | ISSUE-17 | Medium | A third application store: NexusFlow keeps pipeline applications in `careernexus.db` | Fixed as one view: SkillBridge and NexusFlow share `cn_applications`; the upstream Kanban keeps its table (owner's choice) and both lists show on `/agents` and `/tracker` |
+| ISSUE-18 | Medium | A backend CI run hung for 5 hours in the upstream `test_pdf_lifecycle.py` (real Chrome render), and the same run had 2 failures in the timing-sensitive `test_parse_deadline_marks_only_owned_processing_attempt_failed`. Locally it hung once in about 70 runs and the failures did not come back | Mitigated: every CI job has a 30-minute limit, and a test that runs over 5 minutes prints all thread stacks and ends the run. Root cause still open: the next hang's stack dump will show the call |
 
 ---
 

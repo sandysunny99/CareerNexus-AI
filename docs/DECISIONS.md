@@ -89,10 +89,16 @@ The owner asked to analyse three repos and fold their features into one app. Eac
 26. **No automatic submission.** The slice ends with an approval of the application package. The user submits, then
     records it; SUBMITTED needs a confirmation reference. SUBMITTING and APPROVED can't be set by hand.
 27. **Core-mode resumes select, they don't write.** Every line comes from the profile and cites its evidence line. The
-    validator rejects new numbers, dates, skills, unmapped lines and placeholders. AI rewriting will have to pass it too.
+    validator rejects new numbers, dates, skills, unmapped lines and placeholders. AI rewording passes it too (#31).
 28. **The scheduler is opt-in** (`CAREERNEXUS_SCHEDULER=on`), lives inside the API process and uses a database lease for
     single-instance. APScheduler 3.11.3 (stable); 4.x is still a pre-release.
 29. **CI on pull requests.** Upstream deliberately has no PR gate; the owner asked for one. Publishing stays manual
     (`docker-publish.yml`, dry run by default). Actions are pinned to commit SHAs.
+31. **AI rewording is per run, per bullet, and capped.** Off by default; a run opts in. Only bullets are sent, never the
+    name, contact lines or the job description, so no extra profile data reaches the provider. One call per run, guarded
+    by a usage row written before the call. A bullet is accepted only if it keeps every number, name, tool and skill and
+    adds none; otherwise the original line stays. Cost uses LiteLLM's bundled price list (no network); per-run $0.02 and
+    daily $0.25 caps by default. Unpriced (local) models are allowed and reported as such, because one call with 1,500
+    output tokens bounds their use.
 30. **Licence policy.** A reviewed allowlist (`compliance/license-policy.json`) with per-package exceptions; CI fails on any
     new licence outside it.

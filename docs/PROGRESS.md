@@ -121,3 +121,9 @@ Merged ideas from volcengine/OpenViking, AienTech/dossier (both AGPL-3.0, ideas 
 - `/agents` page: runs, tasks, SSE events, approval inbox with the resume and claim map, watchlist, applications.
 - Live read-only check of the adapters on three real boards; board postings are no longer flagged for age alone.
 - A new run skips jobs whose application is already in review or later, and records never move backwards.
+
+## 2026-12-11: AI bullet rewording and model cost tracking (branch `claude/careernexus-ai-rewrite`)
+
+- Optional per-run AI rewording of experience bullets; each reworded bullet must keep its facts, and the validator checks it again.
+- One model call per run, per-run and daily cost caps, tokens and cost stored per call and shown in the Command Center.
+- Tests: unit tests with a fake model, a LiteLLM contract test over respx, and a browser check against a local stub model.

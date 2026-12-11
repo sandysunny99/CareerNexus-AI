@@ -212,6 +212,27 @@ class CareerApplication(CNBase):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
 
+class LlmUsage(CNBase):
+    """One model call: who asked, which model, tokens and cost.
+
+    The row is written before the call (status "started"), so a retried task
+    sees it and does not call the model twice for the same run and purpose.
+    """
+
+    __tablename__ = "cn_llm_usage"
+    __table_args__ = (UniqueConstraint("run_id", "purpose"),)
+
+    id: Mapped[str] = mapped_column(String, primary_key=True)
+    run_id: Mapped[str] = mapped_column(String, index=True)
+    purpose: Mapped[str] = mapped_column(String)
+    model: Mapped[str] = mapped_column(String)
+    status: Mapped[str] = mapped_column(String)  # started|ok|failed
+    prompt_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    completion_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    cost_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
 class Schedule(CNBase):
     __tablename__ = "cn_schedules"
 

@@ -110,10 +110,39 @@ export interface Approval {
 
 export interface Claim {
   id: string;
-  kind: 'line' | 'skill';
+  /** "rewrite": an AI rewording of a profile line, checked against that line. */
+  kind: 'line' | 'skill' | 'rewrite';
+  part?: 'line' | 'bullet';
   section: string;
   text: string;
+  source_text?: string;
   evidence_ids: string[];
+}
+
+/** Outcome of the optional AI rewording step of one resume version. */
+export interface AiRewriteReport {
+  status: 'applied' | 'unchanged' | 'skipped' | 'failed';
+  reason: string;
+  model?: string;
+  sent?: number;
+  accepted?: number;
+  rejected?: { claim_id: string; text: string; problems: string[] }[];
+  changes?: { claim_id: string; before: string; after: string }[];
+  prompt_tokens?: number | null;
+  completion_tokens?: number | null;
+  cost_usd?: number | null;
+  price_known?: boolean;
+}
+
+/** AI spend recorded by the backend; caps come from its environment. */
+export interface AiUsage {
+  run_max_usd: number;
+  daily_max_usd: number;
+  last_24h_usd: number;
+  last_30d_usd: number;
+  calls_30d: number;
+  unpriced_calls_30d: number;
+  tokens_30d: number;
 }
 
 export interface ResumeVersion {
@@ -132,6 +161,7 @@ export interface ResumeVersion {
     checks?: string[];
     matched_skills?: string[];
     unsupported_job_skills?: string[];
+    ai_rewrite?: AiRewriteReport;
   };
   created_at: string;
 }
@@ -166,6 +196,7 @@ export interface IntegrationStatus {
     enabled: boolean;
     last_fetched_at: string | null;
   }[];
+  ai_usage?: AiUsage;
   scheduler: { enabled: boolean; active: boolean };
   submission: { automated: boolean; detail: string };
 }
@@ -176,6 +207,8 @@ export interface StartRunInput {
   job_ids?: string[];
   allow_unknown_eligibility?: boolean;
   min_fit_score?: number;
+  /** Reword experience bullets with the configured AI model (one call, capped). */
+  ai_rewrite?: boolean;
 }
 
 async function readError(res: Response): Promise<Error> {

@@ -14,8 +14,8 @@ every resume change is backed by evidence from your own profile, and nothing is 
 | Resume tailoring, cover letters, PDF export, Kanban tracker (from Resume Matcher) | **Working**; LLM features need your own provider key |
 | Optional AI layer: semantic score + evidence-quoting LLM rubric | Implemented; needs keys; not verified in this repo's audit |
 | Job Radar: Greenhouse, Lever and Ashby public boards, manual import, verification, dedup | **Working**; tested on fixtures and checked live on three real boards. Adzuna: planned |
-| NexusFlow supervisor: checkpointed runs, retries, timeouts, cancel and resume, payload-bound approvals, event log (SSE), opt-in schedules (APScheduler) | **Working** (API only; tested). LangGraph deferred, see `docs/DECISIONS.md`. Cost tracking: planned |
-| Evidence-backed resume for a chosen job (every line cites a profile line; validator blocks new numbers, skills and placeholders) | **Working** (core mode, no keys). AI rewriting: planned |
+| NexusFlow supervisor: checkpointed runs, retries, timeouts, cancel and resume, payload-bound approvals, event log (SSE), opt-in schedules (APScheduler) | **Working** (tested). LangGraph deferred, see `docs/DECISIONS.md`. Model cost tracking with per-run and daily caps: **Working** |
+| Evidence-backed resume for a chosen job (every line cites a profile line; validator blocks new numbers, skills and placeholders) | **Working** (core mode, no keys). Optional AI rewording of bullets, each checked against its profile line: **Working** (tested with a mocked provider) |
 | Agent Command Center (`/agents`): runs, task timeline, live events, approvals with the resume and its evidence map, watchlist, recording submissions | **Working** |
 | Automatic application submission | **Not offered.** You submit; the app records it only with evidence |
 | Gmail / Calendar tracking, company research, interview lab, Agent Command Center UI | **Planned** (Milestones E–G) |

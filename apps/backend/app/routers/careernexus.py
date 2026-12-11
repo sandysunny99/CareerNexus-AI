@@ -16,8 +16,8 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 
+from app.careernexus import ai_rewrite, job_sources, jobs, runtime
 from app.careernexus import approvals as approvals_mod
-from app.careernexus import job_sources, jobs, runtime
 from app.careernexus import scheduler as sched_mod
 from app.careernexus.applications import advance, application_dict
 from app.careernexus.matching import match_posting
@@ -61,6 +61,12 @@ class RunCreate(BaseModel):
     min_fit_score: float = Field(default=45, ge=0, le=100)
     max_candidates: int = Field(default=25, ge=1, le=200)
     max_http_requests: int | None = Field(default=None, ge=0, le=50)
+    max_llm_calls: int | None = Field(default=None, ge=0, le=1)
+    ai_rewrite: bool = Field(
+        default=False,
+        description="Reword experience bullets with the configured AI model. "
+        "Sends those bullets (no name or contact lines) to that provider.",
+    )
     wait: bool = False
 
 
@@ -516,7 +522,7 @@ async def integrations_status() -> dict[str, Any]:
             "core": {"available": True, "detail": "Deterministic matching and resume preparation; no keys."},
             "ai_enhanced": {
                 "available": bool(ai["semantic"] or ai["rubric"]),
-                "detail": "Optional semantic and rubric scores from your configured provider.",
+                "detail": "Optional semantic and rubric scores, and bullet rewording checked against your profile, from your configured provider.",
                 "models": {k: v for k, v in ai.items() if k.endswith("model") and v},
             },
             "connected": {
@@ -529,6 +535,7 @@ async def integrations_status() -> dict[str, Any]:
              "last_fetched_at": r.last_fetched_at.isoformat() if r.last_fetched_at else None}
             for r in sources
         ],
+        "ai_usage": ai_rewrite.usage_summary(runtime.store()),
         "scheduler": {"enabled": sched_mod.enabled(), "active": bool(sched and sched.active)},
         "submission": {"automated": False,
                        "detail": "Applications are submitted by you; record them with evidence."},

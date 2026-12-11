@@ -9,8 +9,11 @@ Every piece of code in this repository that did not originate here. Ideas-only r
 
 Original CareerNexus / SkillBridge code (Apache-2.0): `apps/backend/app/skillbridge/**`, `apps/backend/app/careernexus/**`,
 `apps/backend/app/routers/skillbridge.py`, `apps/backend/app/routers/careernexus.py`, `apps/frontend/app/(skillbridge)/**`,
-`apps/frontend/components/skillbridge/**`, `apps/frontend/lib/api/skillbridge.ts`, `apps/frontend/lib/api/careernexus.ts`,
-`scripts/check_licenses.py`.
+`apps/frontend/components/skillbridge/**`, `apps/frontend/lib/api/skillbridge.ts`, `scripts/check_licenses.py`,
+`apps/backend/tests/unit/test_careernexus.py`, `apps/backend/tests/integration/test_careernexus_api.py`,
+`apps/backend/tests/careernexus_helpers.py` and the synthetic fixtures in `apps/backend/tests/fixtures/careernexus/`.
+The fixture JSON follows the public response shapes of the Greenhouse, Lever and Ashby job-board APIs; it contains no
+copied listings.
 
 ## Ideas only (no code copied)
 

@@ -104,3 +104,14 @@ Merged ideas from volcengine/OpenViking, AienTech/dossier (both AGPL-3.0, ideas 
   text scored 21.8 → 18.4: the injection was ignored and no quote verified. The stuffed resume scored 31.6 → 26.2.
 - **Tests**: SkillBridge **38 passed** (adds config/key hiding, quote verification, rubric aggregation, a mocked rubric with
   injection, mocked semantic scoring, and report fusion). All offline.
+
+## 2026-12-11: CareerNexus Phase 2 (branch `claude/careernexus-v2-agentic-platform`)
+
+- **Milestone 0.** Docker build fixed (litellm/filelock conflict at `pip check`); filelock and dompurify advisories
+  patched; CI added for pull requests; Actions pinned; licence check, SBOMs and secret scan; NOTICE and compliance docs;
+  packages renamed `careernexus-backend` / `careernexus-ui` with the old CLI names kept.
+- **NexusFlow slice.** `discover_and_prepare` workflow: profile → Greenhouse/Lever/Ashby discovery → verification and
+  dedup → SkillBridge match with eligibility → selection → evidence-backed resume → validation → approval. API under
+  `/api/v1`. Tests: `tests/unit/test_careernexus.py`, `tests/integration/test_careernexus_api.py`.
+- Details: [docs/architecture/NEXUSFLOW.md](architecture/NEXUSFLOW.md),
+  [docs/testing/VALIDATION_REPORT.md](testing/VALIDATION_REPORT.md).

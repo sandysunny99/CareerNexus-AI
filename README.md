@@ -13,8 +13,11 @@ every resume change is backed by evidence from your own profile, and nothing is 
 | Profile memory, fit check, application tracker, upskill heatmap (SkillBridge) | **Working**, single user, JSON files |
 | Resume tailoring, cover letters, PDF export, Kanban tracker (from Resume Matcher) | **Working**; LLM features need your own provider key |
 | Optional AI layer: semantic score + evidence-quoting LLM rubric | Implemented; needs keys; not verified in this repo's audit |
-| Job discovery (Greenhouse, Lever, Ashby, Adzuna, manual import) | **Planned** (Milestone C) |
-| Supervisor-led agents (NexusFlow: LangGraph + APScheduler + SQLite), approval queue, audit log, cost tracking | **Planned** (Milestone B) |
+| Job Radar: Greenhouse, Lever and Ashby public boards, manual import, verification, dedup | **Working** against recorded-shape test fixtures; live boards not yet tried from CI (see the validation report). Adzuna: planned |
+| NexusFlow supervisor: checkpointed runs, retries, timeouts, cancel and resume, payload-bound approvals, event log (SSE), opt-in schedules (APScheduler) | **Working** (API only; tested). LangGraph deferred, see `docs/DECISIONS.md`. Cost tracking: planned |
+| Evidence-backed resume for a chosen job (every line cites a profile line; validator blocks new numbers, skills and placeholders) | **Working** (core mode, no keys). AI rewriting: planned |
+| Agent Command Center UI | **Planned**; the API is ready |
+| Automatic application submission | **Not offered.** You submit; the app records it only with evidence |
 | Gmail / Calendar tracking, company research, interview lab, Agent Command Center UI | **Planned** (Milestones E–G) |
 | n8n job-search workflow | **Legacy reference only**, not configured and not required: [`workflows/legacy/`](workflows/legacy/README.md) |
 
@@ -147,12 +150,35 @@ uv run python -m app.skillbridge.evaluate
 | GET | `/datasets`, `/datasets/items`, `/datasets/evaluate` | Dataset summary, items, ranking metrics |
 | POST | `/datasets/custom/text`, `/custom/upload`, `/custom/label`, `/custom/taxonomy`, `/custom/clear` | Manage custom data |
 
+## CareerNexus API (`/api/v1`)
+
+| Method | Path | What it does |
+|---|---|---|
+| POST/GET | `/agents/runs`, `/agents/runs/{id}` | Start or read a NexusFlow run (`discover_and_prepare`) |
+| GET | `/agents/runs/{id}/events` | Server-sent events replayed from the stored event log (`Last-Event-ID` supported) |
+| POST | `/agents/runs/{id}/cancel`, `/agents/runs/{id}/resume` | Cancel; resume a waiting, blocked, failed or interrupted run |
+| GET/POST | `/approvals`, `/approvals/{id}`, `/approvals/{id}/decision` | Review and decide approvals (decision must echo the payload hash) |
+| GET/POST/DELETE | `/career/job-sources` | Your watchlist of company boards (Greenhouse, Lever, Ashby) |
+| POST | `/career/jobs/search`, `/career/jobs/import` | Fetch watched boards now; paste a posting by hand |
+| GET/POST | `/career/jobs`, `/career/jobs/{id}`, `/career/jobs/{id}/verify`, `/career/jobs/{id}/match` | Stored postings, re-verification, matching with eligibility |
+| GET | `/career/resume-versions/{id}` | A prepared resume with its claim-to-evidence map and validation |
+| GET/POST | `/career/applications`, `/career/applications/{id}/status` | Pipeline records; SUBMITTED needs a confirmation reference |
+| GET/POST/PATCH/DELETE | `/schedules` | Schedules (hourly at most; run only with `CAREERNEXUS_SCHEDULER=on`) |
+| GET | `/integrations/status` | Core, AI-enhanced and connected modes; no network calls |
+
+Data is in `apps/backend/data/careernexus/careernexus.db` (git-ignored; `CAREERNEXUS_DB_PATH` overrides). The design is in
+[docs/architecture/NEXUSFLOW.md](docs/architecture/NEXUSFLOW.md).
+
 ## Tests
 
 ```bash
 cd apps/backend
-uv run pytest tests/unit/test_skillbridge.py
+uv run pytest                      # whole backend suite
+uv run pytest tests/unit/test_careernexus.py tests/integration/test_careernexus_api.py
 ```
+
+CI (`.github/workflows/ci.yml`) runs the backend and frontend checks, a dependency audit, a licence check, a secret scan
+and a Docker build on every pull request. Publishing the image stays manual.
 
 ## How the score works
 

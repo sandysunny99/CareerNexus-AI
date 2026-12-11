@@ -1,6 +1,6 @@
 # Implementation status
 
-Checked 2026-12-11. Labels:
+Checked 2026-12-11; Phase 2 rows updated the same day on branch `claude/careernexus-v2-agentic-platform`. Labels:
 **Verified** = implemented and a test or run in this audit exercised it ·
 **Implemented, not verified** = code exists, nothing here ran it end to end ·
 **Partial** · **Config only** · **Planned** · **Broken** · **Duplicated** · **Obsolete** · **Missing**.
@@ -30,21 +30,23 @@ Checked 2026-12-11. Labels:
 |---|---|---|
 | Profile memory (`sb://` tree, L0/L1/L2, BM25 find) | Verified | unit tests; JSON files, single user |
 | Fit check (gates + 4 dimensions) | Verified | unit tests |
-| SkillBridge application tracker (JSON) | Verified · Duplicated | unit tests; overlaps upstream SQLite Kanban tracker |
+| SkillBridge application tracker (JSON) | Verified · Duplicated | unit tests; overlaps upstream SQLite Kanban tracker and NexusFlow's pipeline records (ISSUE-17) |
 | Upstream Kanban tracker (SQLite, `/applications`) | Verified · Duplicated | upstream tests |
 | Follow-up reminders | Partial | computed on read; nothing schedules or notifies |
 | Outcome calibration | Partial | stores outcomes and shows a comparison; no model is fitted |
-| Unified career database | Missing | three stores today: SQLite (upstream), JSON (SkillBridge), Google Sheet (n8n) |
+| Unified career database | Partial | NexusFlow's `careernexus.db` holds runs, jobs, matches, resume versions, approvals and pipeline applications; upstream SQLite and SkillBridge JSON remain |
 
 ## Job search automation
 
 | Component | Status | Evidence |
 |---|---|---|
 | n8n workflow (Adzuna → Claude score → tailor → message → Sheet; follow-ups; weekly lesson) | Config only · Obsolete as a runtime | credentials empty, placeholders, `active: false`; moved to `workflows/legacy/` |
-| In-app job discovery | Missing | no adapter for any job source |
-| Job verification, dedup across sources, freshness | Missing | n8n only dedups by title+company inside one batch |
-| Scheduling | Missing | n8n schedule trigger only |
-| Supervisor / agents / approvals / audit log | Missing | no code |
+| In-app job discovery (Greenhouse, Lever, Ashby, manual import) | Verified (fixtures) · live unverified | `tests/unit/test_careernexus.py`; live boards not reachable from the build environment |
+| Job verification, dedup across sources, freshness | Verified | source id + canonical URL; similarity flags only; scam and freshness rules |
+| Scheduling | Verified (unit) | APScheduler 3.11.3, opt-in, lease; a long-running process was not exercised |
+| NexusFlow supervisor, approvals, event log | Verified | checkpoints, retries, timeouts, lease, cancel/resume, payload-bound approvals; API tests |
+| Evidence-backed resume + validator | Verified | claim map; negative tests for invented numbers, skills, lines and placeholders |
+| Agent Command Center UI | Planned | API only |
 | Gmail / Calendar | Missing | |
 | Company research, interview lab (beyond gap questions) | Partial | gap-based interview questions exist; no research agent |
 
@@ -56,8 +58,8 @@ Checked 2026-12-11. Labels:
 | Next.js frontend | Verified | tsc clean, 1,680 vitest pass |
 | LLM provider layer (LiteLLM, many providers, keys encrypted at rest) | Verified (mocked) | upstream tests |
 | MCP server + `resume-matcher` CLI | Implemented, not verified | upstream tests only |
-| Docker image | Implemented, not verified · Broken publish | `docker-publish.yml` failed on push (ISSUE-01); not built here |
+| Docker image | Verified (build) | CI Docker job builds it; publishing is manual |
 | Postgres mode | Config only | `docker-compose.postgres.yml`; not run |
 | Pre-push hook | Config only | needs `git config core.hooksPath .githooks` |
-| CI for PRs | Missing | upstream deliberately has none |
-| Dependency hygiene | Broken | `filelock` and `dompurify` advisories (ISSUE-03/04) |
+| CI for PRs | Verified | `.github/workflows/ci.yml` |
+| Dependency hygiene | Verified | pip-audit and npm audit clean; licence allowlist; SBOMs |

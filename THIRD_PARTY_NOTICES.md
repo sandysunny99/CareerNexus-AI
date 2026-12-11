@@ -22,6 +22,10 @@ SkillBridge ATS is a fork of **Resume Matcher**.
 - `apps/backend/app/skillbridge/data/samples/**`: synthetic sample datasets written for this project. All people and companies are made up.
 - `apps/backend/app/skillbridge/data/taxonomy.json`: a curated skill list written for this project. It does not include O*NET or ESCO data yet.
 
+- CareerNexus (2026-12-11): `apps/backend/app/careernexus/**`, `apps/backend/app/routers/careernexus.py`, its tests and
+  the synthetic fixtures in `apps/backend/tests/fixtures/careernexus/`, `scripts/check_licenses.py`,
+  `.github/workflows/ci.yml`, `.github/workflows/live-smoke.yml`.
+
 ## Ideas only (no code copied)
 The ideas below were re-implemented from scratch. No code was copied from them.
 - sliday/resume-job-matcher (no licence): gate first, then evidence-based scoring.
@@ -47,7 +51,9 @@ The ideas below were re-implemented from scratch. No code was copied from them.
   are kept as aliases next to `careernexus` and `careernexus-mcp`.
 - `apps/frontend/package.json`, `package-lock.json`: package renamed `careernexus-ui`; dompurify 3.5.1.
 - `docker-compose.yml`: image and container name changed; the service key stays `resume-matcher` for compatibility.
-- `.github/workflows/docker-publish.yml`: actions pinned to commit SHAs. `.github/workflows/ci.yml` is new.
+- `.github/workflows/docker-publish.yml`: actions pinned to commit SHAs.
+- `apps/backend/app/main.py`, `apps/backend/app/routers/__init__.py`: mount the CareerNexus router; start and stop the
+  opt-in scheduler with the API.
 
 ## New dependencies
 - `apscheduler==3.11.3` (MIT) and its dependency `tzlocal` (MIT): in-process scheduler for user-created schedules.

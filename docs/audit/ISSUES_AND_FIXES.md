@@ -23,6 +23,7 @@ misleads), **Low** (hygiene). "Fixed here" means changed in branch `claude/caree
 | ISSUE-16 | Medium | No CI on pull requests | Fixed in Phase 2 (`.github/workflows/ci.yml`) |
 | ISSUE-17 | Medium | A third application store: NexusFlow keeps pipeline applications in `careernexus.db` | Fixed as one view: SkillBridge and NexusFlow share `cn_applications`; the upstream Kanban keeps its table (owner's choice) and both lists show on `/agents` and `/tracker` |
 | ISSUE-18 | Medium | A backend CI run hung for 5 hours in the upstream `test_pdf_lifecycle.py` (real Chrome render), and the same run had 2 failures in the timing-sensitive `test_parse_deadline_marks_only_owned_processing_attempt_failed`. Locally it hung once in about 70 runs and the failures did not come back | Mitigated: every CI job has a 30-minute limit, and a test that runs over 5 minutes prints all thread stacks and ends the run. Root cause still open: the next hang's stack dump will show the call |
+| ISSUE-19 | Low | The upstream resume-wizard test `protects updated wizard state when its local backup fails` failed about 1 run in 15: the reload guard was attached in a passive effect, so for a moment the "draft not saved" warning showed without the guard | Fixed: the guard is attached in a layout effect, in the same commit as the warning (0 failures in 30 runs) |
 
 ---
 

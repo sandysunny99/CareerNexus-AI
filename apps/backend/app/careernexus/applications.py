@@ -60,9 +60,12 @@ def advance(
 def advance_through(
     session: Session, app: CareerApplication, path: list[ApplicationStatus], by: str
 ) -> CareerApplication:
-    """Walk forward along ``path`` from wherever the record is now."""
+    """Walk forward along ``path`` from wherever the record is now; never back."""
     statuses = [ApplicationStatus(s) for s in path]
     current = ApplicationStatus(app.status)
+    order = list(ApplicationStatus)
+    if current not in statuses and order.index(current) > order.index(statuses[-1]):
+        return app
     start = statuses.index(current) + 1 if current in statuses else 0
     for status in statuses[start:]:
         advance(session, app, status, by=by)

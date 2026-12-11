@@ -41,12 +41,12 @@ Checked 2026-12-11; Phase 2 rows updated the same day on branch `claude/careerne
 | Component | Status | Evidence |
 |---|---|---|
 | n8n workflow (Adzuna → Claude score → tailor → message → Sheet; follow-ups; weekly lesson) | Config only · Obsolete as a runtime | credentials empty, placeholders, `active: false`; moved to `workflows/legacy/` |
-| In-app job discovery (Greenhouse, Lever, Ashby, manual import) | Verified (fixtures) · live unverified | `tests/unit/test_careernexus.py`; live boards not reachable from the build environment |
+| In-app job discovery (Greenhouse, Lever, Ashby, manual import) | Verified | fixtures in `tests/unit/test_careernexus.py`; live read-only check on three real boards (VALIDATION_REPORT) |
 | Job verification, dedup across sources, freshness | Verified | source id + canonical URL; similarity flags only; scam and freshness rules |
 | Scheduling | Verified (unit) | APScheduler 3.11.3, opt-in, lease; a long-running process was not exercised |
 | NexusFlow supervisor, approvals, event log | Verified | checkpoints, retries, timeouts, lease, cancel/resume, payload-bound approvals; API tests |
 | Evidence-backed resume + validator | Verified | claim map; negative tests for invented numbers, skills, lines and placeholders |
-| Agent Command Center UI | Planned | API only |
+| Agent Command Center UI (`/agents`) | Verified | vitest; driven in a browser against a running backend (VALIDATION_REPORT) |
 | Gmail / Calendar | Missing | |
 | Company research, interview lab (beyond gap questions) | Partial | gap-based interview questions exist; no research agent |
 

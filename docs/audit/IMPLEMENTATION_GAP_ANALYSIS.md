@@ -22,14 +22,14 @@ Labels: **Verified** (a test or run on this branch exercised it), **Unverified**
 |---|---|---|
 | 1. Start a user-requested workflow | `POST /api/v1/agents/runs` | Verified (API test) |
 | 2. Load the approved profile | `profile.py` (SkillBridge memory, versioned, frozen as evidence) | Verified |
-| 3. Retrieve permitted listings | `job_sources.py`: Greenhouse, Lever, Ashby; watchlist; manual import | Verified against recorded-shape fixtures. **Live boards: Unverified** (this environment's network blocks them) |
+| 3. Retrieve permitted listings | `job_sources.py`: Greenhouse, Lever, Ashby; watchlist; manual import | Verified on fixtures and live (GitLab on Greenhouse, Palantir on Lever, OpenAI on Ashby, read-only) |
 | 4. Verify and de-duplicate | `jobs.py`: source id + canonical URL; similarity only flags | Verified |
 | 5. Match with eligible / ineligible / unknown | `matching.py` on SkillBridge fit | Verified |
 | 6. Select an opportunity | `select_opportunity` task | Verified |
 | 7. Evidence-backed resume, claim map, no placeholders | `resume_prep.py` | Verified (core mode: selection, not rewriting) |
 | 8. Validate | `validate_resume` | Verified, including negative cases |
 | 9. Persist full workflow state | `cn_agent_runs.state`, tasks, events, checkpoints | Verified |
-| 10. Expose through API or frontend | API | Verified (API). Frontend: **Planned** |
+| 10. Expose through API or frontend | API and `/agents` Command Center | Verified |
 
 ## Supervisor requirements
 
@@ -50,10 +50,8 @@ Labels: **Verified** (a test or run on this branch exercised it), **Unverified**
 
 | Gap | Plan |
 |---|---|
-| Agent Command Center UI (runs, events, approvals, resume diff) | Next milestone; API is ready |
 | LangGraph | Deferred (DECISIONS #23); revisit after the cooldown clears its JSON-library fix |
 | AI resume rewriting and model cost tracking | Next; must pass the existing validator and the per-run budget |
 | Adzuna and other aggregators | Planned; needs the user's API key and terms review |
 | Gmail / Calendar, company research, interview lab | Planned (Milestones E to G) |
 | One application store instead of three | ISSUE-17 |
-| Live smoke test against real boards | Blocked here (network allowlist); run `POST /api/v1/career/jobs/search` locally |

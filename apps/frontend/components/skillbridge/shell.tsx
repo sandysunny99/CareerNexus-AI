@@ -46,6 +46,7 @@ export function SkillBridgeShell({ children }: { children: React.ReactNode }) {
   const links: { href: string; label: string; hideSm?: boolean }[] = [
     { href: '/', label: 'Home' },
     { href: '/skillbridge', label: 'Workspace' },
+    { href: '/agents', label: 'Agents' },
     { href: '/dashboard', label: 'Resume tailoring', hideSm: true },
   ];
 

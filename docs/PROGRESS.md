@@ -115,3 +115,9 @@ Merged ideas from volcengine/OpenViking, AienTech/dossier (both AGPL-3.0, ideas 
   `/api/v1`. Tests: `tests/unit/test_careernexus.py`, `tests/integration/test_careernexus_api.py`.
 - Details: [docs/architecture/NEXUSFLOW.md](architecture/NEXUSFLOW.md),
   [docs/testing/VALIDATION_REPORT.md](testing/VALIDATION_REPORT.md).
+
+## 2026-12-11: Agent Command Center and live board check (branch `claude/careernexus-command-center`)
+
+- `/agents` page: runs, tasks, SSE events, approval inbox with the resume and claim map, watchlist, applications.
+- Live read-only check of the adapters on three real boards; board postings are no longer flagged for age alone.
+- A new run skips jobs whose application is already in review or later, and records never move backwards.

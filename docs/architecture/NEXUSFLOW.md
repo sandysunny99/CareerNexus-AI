@@ -20,6 +20,7 @@ no Redis, no n8n and no extra service. This page describes what exists; the wide
 | `applications.py` | Pipeline application records with checked status changes |
 | `scheduler.py`, `runtime.py` | Opt-in APScheduler 3.11 schedules with a single-process lease; process-wide objects |
 | `app/routers/careernexus.py` | HTTP API under `/api/v1` |
+| `apps/frontend/components/skillbridge/command-center.tsx` | Agent Command Center at `/agents` (SkillBridge theme): runs, tasks, events over SSE, approval inbox with the resume and claim map, watchlist, applications |
 
 ## The `discover_and_prepare` workflow
 
@@ -37,7 +38,7 @@ flowchart LR
 | discover_jobs | 120 s | 2 | job ids, per-source report | One GET per board, counted against `remaining_budget.http_requests`. Fails (and retries) only when every source failed. |
 | verify_dedupe | 30 s | 0 | candidates, rejected, duplicates | Rejected postings (scam signs, not https, no text) are never matched. |
 | match | 120 s | 1 | ranked matches | SkillBridge ATS score + fit; eligibility is three-way. |
-| select_opportunity | 15 s | 0 | the best eligible job, or none | `allow_unknown_eligibility` and `min_fit_score` are inputs. |
+| select_opportunity | 15 s | 0 | the best eligible job, or none | `allow_unknown_eligibility` and `min_fit_score` are inputs. Jobs whose application is already in review or later are skipped. |
 | prepare_resume | 60 s | 1 | resume version id | Lines are taken from the profile, never written. |
 | validate_resume | 30 s | 0 | validation report | A failed validation fails the run; nothing is shown as ready. |
 | request_review | 15 s | 0 | approval decision | Creates the approval, then waits. Nothing is submitted. |
@@ -87,5 +88,5 @@ one process fires schedules. Schedules run at most hourly, with `coalesce` and `
 
 ## Not built yet
 
-AI rewriting, cost tracking per model call, Gmail and Calendar, company research, the Agent Command Center UI, Adzuna,
+AI rewriting, cost tracking per model call, Gmail and Calendar, company research, a run graph view, Adzuna,
 merging the three application trackers, and LangGraph. See [IMPLEMENTATION_GAP_ANALYSIS.md](../audit/IMPLEMENTATION_GAP_ANALYSIS.md).

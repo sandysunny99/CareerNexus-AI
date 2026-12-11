@@ -410,10 +410,17 @@ async def get_resume_version(version_id: str) -> dict[str, Any]:
 @router.get("/career/applications")
 async def list_applications() -> dict[str, Any]:
     with runtime.store().session() as s:
-        rows = s.scalars(
-            select(CareerApplication).order_by(CareerApplication.updated_at.desc())
-        )
-        return {"applications": [application_dict(a) for a in rows]}
+        rows = s.execute(
+            select(CareerApplication, JobPosting.title, JobPosting.company)
+            .join(JobPosting, JobPosting.id == CareerApplication.job_id)
+            .order_by(CareerApplication.updated_at.desc())
+        ).all()
+        return {
+            "applications": [
+                {**application_dict(a), "job_title": title, "company": company}
+                for a, title, company in rows
+            ]
+        }
 
 
 @router.get("/career/applications/{app_id}")

@@ -176,3 +176,12 @@ secrets*/
 my resumes/
 personal/
 *_PERSONAL*
+
+# CareerNexus AI runtime data (database, checkpoints, exports): local only, may hold personal data
+apps/backend/data/careernexus/
+# Common folders for personal documents: never commit them to this public repo
+/resumes/
+/uploads/
+/private/
+*.resume.pdf
+*.resume.docx

@@ -1,18 +1,16 @@
 name: Publish Docker Image
 
+# CareerNexus AI: modified from upstream Resume Matcher (Apache-2.0 section 4b).
+# Manual runs only, dry run by default. Upstream published on every push to main, which here
+# tried to push to the upstream author's image and failed (docs/audit/ISSUES_AND_FIXES.md, ISSUE-01).
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - "v*.*.*"
   workflow_dispatch:
     inputs:
       dry_run:
         description: Build both architectures without logging in or publishing images
         type: boolean
         required: false
-        default: false
+        default: true
 
 permissions:
   contents: read
@@ -53,8 +51,7 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: |
-            ghcr.io/srbhr/resume-matcher
-            ${{ env.HAS_DOCKERHUB != '' && 'srbhr/resume-matcher' || '' }}
+            ghcr.io/sandysunny99/careernexus-ai
           tags: |
             type=raw,value=validation-${{ github.sha }},enable=${{ inputs.dry_run == true }}
             type=raw,value=latest,enable={{is_default_branch}}

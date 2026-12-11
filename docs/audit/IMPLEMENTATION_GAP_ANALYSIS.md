@@ -42,7 +42,7 @@ Labels: **Verified** (a test or run on this branch exercised it), **Unverified**
 | No repeat of an approved action after restart | Verified for the ledger; no external action exists yet to use it |
 | Uncertain external result is unknown | Verified (ledger) |
 | APScheduler stable line, single instance | Verified (3.11.3; lease tests). Long-running scheduler process: Unverified |
-| Core / AI-enhanced / connected modes | Partial: modes reported; AI-enhanced adds only the existing SkillBridge scores |
+| Core / AI-enhanced / connected modes | Verified: modes reported; AI-enhanced adds the SkillBridge scores and checked bullet rewording with cost caps |
 | Application statuses and evidence rule | Verified |
 | Approvals bound to job, employer, destination, resume version, answers, attachments, action, expiry, payload hash | Verified |
 
@@ -51,7 +51,6 @@ Labels: **Verified** (a test or run on this branch exercised it), **Unverified**
 | Gap | Plan |
 |---|---|
 | LangGraph | Deferred (DECISIONS #23); revisit after the cooldown clears its JSON-library fix |
-| AI resume rewriting and model cost tracking | Next; must pass the existing validator and the per-run budget |
 | Adzuna and other aggregators | Planned; needs the user's API key and terms review |
 | Gmail / Calendar, company research, interview lab | Planned (Milestones E to G) |
 | One application store instead of three | ISSUE-17 |

@@ -1,7 +1,8 @@
 """The "discover_and_prepare" workflow: the first NexusFlow vertical slice.
 
 load_profile -> discover_jobs -> verify_dedupe -> match -> select_opportunity
--> prepare_resume -> validate_resume -> request_review (waits for approval)
+-> prepare_resume (optional AI rewording, see ai_rewrite.py) -> validate_resume
+-> request_review (waits for approval)
 
 Nothing here submits an application. The last step asks the user to approve
 the package (job, destination, resume version); submitting stays manual and
@@ -13,7 +14,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-from app.careernexus import approvals, job_sources, jobs
+from app.careernexus import ai_rewrite, approvals, job_sources, jobs
 from app.careernexus.applications import advance, advance_through, get_or_create
 from app.careernexus.matching import ELIGIBLE, UNKNOWN, match_posting
 from app.careernexus.models import (
@@ -276,25 +277,44 @@ def prepare_resume_task(ctx: RunContext) -> dict[str, Any]:
         job = s.get(JobPosting, sel["selected"]["job_id"])
         existing = s.scalar(select(ResumeVersion).where(
             ResumeVersion.run_id == ctx.run_id, ResumeVersion.job_id == job.id))  # fmt: skip
-        if existing is None:
-            draft = prepare_resume(profile, _jd_text(job))
-            existing = ResumeVersion(
-                id=f"rv_{ctx.run_id[:12]}_{job.id[:8]}", run_id=ctx.run_id, job_id=job.id,
+        job_id, job_title, jd_text = job.id, job.title, _jd_text(job)
+        app = get_or_create(s, job.id)
+        advance_through(s, app, [AS.SHORTLISTED, AS.PREPARING], by="nexusflow")
+        rv_id = existing.id if existing else None
+    ai_report: dict[str, Any] | None = None
+    if rv_id is None:
+        draft = prepare_resume(profile, jd_text)
+        if ctx.input.get("ai_rewrite"):
+            if ctx.spend("llm_calls"):
+                draft, ai_report = ai_rewrite.rewrite_draft(
+                    ctx.store, ctx.run_id, draft, profile, job_title
+                )
+            else:
+                ai_report = {
+                    "status": "skipped",
+                    "reason": "The run's AI call budget is 0.",
+                }
+        with ctx.store.session() as s:
+            rv = ResumeVersion(
+                id=f"rv_{ctx.run_id[:12]}_{job_id[:8]}", run_id=ctx.run_id, job_id=job_id,
                 profile_version=profile.version, content=draft["content"],
                 content_hash=draft["content_hash"], claims=draft["claims"],
                 validation={"matched_skills": draft["matched_skills"],
-                            "unsupported_job_skills": draft["unsupported_job_skills"]},
+                            "unsupported_job_skills": draft["unsupported_job_skills"],
+                            **({"ai_rewrite": ai_report} if ai_report else {})},
                 status="draft",
             )  # fmt: skip
-            s.add(existing)
-        app = get_or_create(s, job.id)
-        advance_through(s, app, [AS.SHORTLISTED, AS.PREPARING], by="nexusflow")
-        rv_id, claims = existing.id, len(existing.claims)
+            s.add(rv)
+            rv_id = rv.id
+    with ctx.store.session() as s:
+        rv = s.get(ResumeVersion, rv_id)
+        claims, ai_report = len(rv.claims), rv.validation.get("ai_rewrite")
     ctx.state["artifact_references"].append(f"resume_version:{rv_id}")
-    return {
-        "resume_version_id": rv_id,
-        "summary": {"resume_version_id": rv_id, "claims": claims},
-    }
+    summary: dict[str, Any] = {"resume_version_id": rv_id, "claims": claims}
+    if ai_report:
+        summary["ai"] = {k: ai_report.get(k) for k in
+                         ("status", "reason", "accepted", "cost_usd", "price_known")}  # fmt: skip
+    return {"resume_version_id": rv_id, "summary": summary}
 
 
 def validate_resume_task(ctx: RunContext) -> dict[str, Any]:
@@ -397,7 +417,7 @@ def build_workflow() -> Workflow:
             ),
             TaskSpec("match", match_task, _require("matches"), 120, 1),
             TaskSpec("select_opportunity", select_task, _require("selected"), 15, 0),
-            TaskSpec("prepare_resume", prepare_resume_task, None, 60, 1),
+            TaskSpec("prepare_resume", prepare_resume_task, None, 90, 1),
             TaskSpec("validate_resume", validate_resume_task, None, 30, 0),
             TaskSpec("request_review", request_review_task, None, 15, 0),
         ],
@@ -407,10 +427,11 @@ def build_workflow() -> Workflow:
             "jobs.store",
             "skillbridge.match",
             "resume.prepare",
+            "llm.rewrite_bullets",
             "resume.validate",
             "approval.request",
         ],  # fmt: skip
-        budget={"http_requests": 10, "llm_calls": 0},
+        budget={"http_requests": 10, "llm_calls": 1},
     )
 
 

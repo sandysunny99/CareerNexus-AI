@@ -4,8 +4,9 @@ Core mode selects and orders lines from the approved profile; it never writes
 new sentences. Every output line is a claim that points to the evidence line
 it came from, and ``validate_resume`` rejects any output that adds numbers,
 dates, employers or skills that are not in the profile, or that still has a
-placeholder in it. AI rewriting (AI-enhanced mode) is planned and must pass
-the same validator.
+placeholder in it. Optional AI rewording (``ai_rewrite.py``) produces
+"rewrite" claims, which must keep every number, name, tool and skill of their
+evidence line and add none; the same validator checks them.
 """
 
 import hashlib
@@ -14,6 +15,7 @@ from collections import defaultdict
 from typing import Any
 
 from app.careernexus.profile import CandidateProfile, Evidence
+from app.services.writing_quality import fact_violations
 from app.skillbridge.jd_analyzer import analyse_jd
 from app.skillbridge.taxonomy import find_skill_terms
 
@@ -65,12 +67,13 @@ def prepare_resume(profile: CandidateProfile, jd_text: str) -> dict[str, Any]:
     lines: list[str] = []
     claims: list[dict[str, Any]] = []
 
-    def claim(ev: Evidence, kind: str = "line") -> None:
+    def claim(ev: Evidence, part: str = "line") -> None:
         lines.append(ev.text)
         claims.append(
             {
                 "id": f"c{len(claims) + 1}",
-                "kind": kind,
+                "kind": "line",
+                "part": part,
                 "section": ev.section,
                 "text": ev.text,
                 "evidence_ids": [ev.evidence_id],
@@ -101,7 +104,7 @@ def prepare_resume(profile: CandidateProfile, jd_text: str) -> dict[str, Any]:
                 key=lambda i: (-_relevance(bullets[i].text, targets), i),
             )
             for i in order[:MAX_BULLETS_PER_ROLE]:
-                claim(bullets[i])
+                claim(bullets[i], part="bullet")
             lines.append("")
 
     # Skills: every skill the profile shows, JD-relevant ones first.
@@ -147,6 +150,44 @@ def prepare_resume(profile: CandidateProfile, jd_text: str) -> dict[str, Any]:
     }
 
 
+def _explain(code: str) -> str:
+    """Turn a ``fact_violations`` code into words a reader can act on."""
+    kind, _, detail = code.partition(":")
+    detail = detail.replace(",", ", ")
+    return {
+        "added_number": "adds a number",
+        "dropped_number": "drops a number",
+        "added_term": f"adds {detail}",
+        "dropped_term": f"drops {detail}",
+        "added_skill": f"adds the skill {detail}",
+        "dropped_skill": f"drops the skill {detail}",
+    }.get(kind, code)
+
+
+def rewrite_problems(original: str, rewritten: str) -> list[str]:
+    """Why ``rewritten`` is not a faithful rewording of ``original`` (empty = fine).
+
+    A rewording keeps every number, name, tool and skill and adds none, stays
+    one line, has no placeholder and is not much longer than the original.
+    """
+    text = rewritten.strip()
+    if not text:
+        return ["empty"]
+    problems = [
+        _explain(code)
+        for code in fact_violations(
+            original, text, known_terms=find_skill_terms(original + "\n" + text)
+        )
+    ]
+    if "\n" in text:
+        problems.append("more than one line")
+    if PLACEHOLDER_RE.search(text):
+        problems.append("placeholder")
+    if len(text) > max(int(len(original) * 1.5), len(original) + 60):
+        problems.append("too long")
+    return problems
+
+
 def validate_resume(
     content: str, claims: list[dict[str, Any]], profile: CandidateProfile, jd_text: str
 ) -> dict[str, Any]:
@@ -168,6 +209,15 @@ def validate_resume(
             if not any(_norm(c["text"]) in _norm(ev.text) for ev in evs if ev):
                 errors.append(
                     f"Claim {c['id']} is not supported by its evidence: “{c['text']}”."
+                )
+            claimed_lines.add(_norm(c["text"]))
+        elif c["kind"] == "rewrite":
+            source = " ".join(ev.text for ev in evs if ev)
+            problems = rewrite_problems(source, c["text"])
+            if problems:
+                errors.append(
+                    f"Reworded claim {c['id']} changes its evidence "
+                    f"({'; '.join(problems)}): “{c['text'][:80]}”."
                 )
             claimed_lines.add(_norm(c["text"]))
         elif c["kind"] == "skill":
@@ -212,6 +262,7 @@ def validate_resume(
         "checks": [
             "every claim cites profile evidence",
             "line claims match their evidence",
+            "reworded lines keep the facts of their evidence",
             "no unmapped lines",
             "no new numbers or dates",
             "no placeholders",

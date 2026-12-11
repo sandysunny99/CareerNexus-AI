@@ -47,6 +47,7 @@ Checked 2026-12-11; Phase 2 rows updated the same day on branch `claude/careerne
 | NexusFlow supervisor, approvals, event log | Verified | checkpoints, retries, timeouts, lease, cancel/resume, payload-bound approvals; API tests |
 | Evidence-backed resume + validator | Verified | claim map; negative tests for invented numbers, skills, lines and placeholders |
 | Agent Command Center UI (`/agents`) | Verified | vitest; driven in a browser against a running backend (VALIDATION_REPORT) |
+| AI bullet rewording + model cost tracking | Verified (mocked provider) | per-bullet fact checks, validator re-check, one call per run, per-run and daily caps; unit tests, LiteLLM contract test over respx, browser check against a local stub model. Not yet run against a paid provider |
 | Gmail / Calendar | Missing | |
 | Company research, interview lab (beyond gap questions) | Partial | gap-based interview questions exist; no research agent |
 

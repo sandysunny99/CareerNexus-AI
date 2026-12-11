@@ -11,6 +11,7 @@
 
 import * as React from 'react';
 import {
+  type AiRewriteReport,
   type Approval,
   type CareerApplication,
   type IntegrationStatus,
@@ -68,6 +69,11 @@ function pillClass(status: string): string {
   )
     return 'sb-pill sb-pill-warn';
   return 'sb-pill sb-pill-accent';
+}
+
+function usd(value: number | null | undefined): string {
+  if (value === null || value === undefined) return 'price unknown';
+  return `$${value < 0.01 ? value.toFixed(4) : value.toFixed(2)}`;
 }
 
 function when(value: string | null | undefined): string {
@@ -147,6 +153,17 @@ function ModesStrip({ status }: { status: IntegrationStatus | null }) {
       <span className={status.scheduler.active ? 'sb-pill sb-pill-good' : 'sb-pill'}>
         Schedules: {status.scheduler.active ? 'running' : status.scheduler.enabled ? 'idle' : 'off'}
       </span>
+      {status.ai_usage && (
+        <span
+          className="sb-pill"
+          title={`Caps: ${usd(status.ai_usage.run_max_usd)} per run, ${usd(status.ai_usage.daily_max_usd)} per 24 hours`}
+        >
+          AI spend (30 days): {usd(status.ai_usage.last_30d_usd)} · {status.ai_usage.calls_30d}{' '}
+          {status.ai_usage.calls_30d === 1 ? 'call' : 'calls'}
+          {status.ai_usage.unpriced_calls_30d > 0 &&
+            ` (${status.ai_usage.unpriced_calls_30d} unpriced)`}
+        </span>
+      )}
       <span className="sb-pill sb-pill-accent" title={status.submission.detail}>
         Submission: by you
       </span>
@@ -256,9 +273,17 @@ function Watchlist({ onChange }: { onChange: () => void }) {
 
 // ------------------------------------------------------------------ run list and start
 
-function StartRun({ onStarted }: { onStarted: (run: RunDetail) => void }) {
+function StartRun({
+  status,
+  onStarted,
+}: {
+  status: IntegrationStatus | null;
+  onStarted: (run: RunDetail) => void;
+}) {
   const [goal, setGoal] = React.useState('Find a fitting job and prepare my resume');
   const [allowUnknown, setAllowUnknown] = React.useState(false);
+  const [aiRewrite, setAiRewrite] = React.useState(false);
+  const aiAvailable = Boolean(status?.modes.ai_enhanced.available);
   const [minFit, setMinFit] = React.useState(45);
   const [busy, setBusy] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
@@ -272,6 +297,7 @@ function StartRun({ onStarted }: { onStarted: (run: RunDetail) => void }) {
           user_goal: goal,
           allow_unknown_eligibility: allowUnknown,
           min_fit_score: minFit,
+          ai_rewrite: aiAvailable && aiRewrite,
         })
       );
       setError(null);
@@ -317,6 +343,20 @@ function StartRun({ onStarted }: { onStarted: (run: RunDetail) => void }) {
         />
         Also consider jobs whose eligibility is unknown
       </label>
+      <label className="cn-check">
+        <input
+          type="checkbox"
+          checked={aiAvailable && aiRewrite}
+          disabled={!aiAvailable}
+          onChange={(e) => setAiRewrite(e.target.checked)}
+        />
+        Reword my bullets with AI
+      </label>
+      <p className="sb-muted sb-small">
+        {aiAvailable
+          ? `Sends your experience and project bullets (not your name or contact lines) to your configured model, once per run${status?.ai_usage ? `, capped at ${usd(status.ai_usage.run_max_usd)}` : ''}. A reworded bullet is kept only if it has the same numbers, names and skills.`
+          : 'AI rewording is off: no AI model is configured.'}
+      </p>
       <ErrorNote message={error} />
       <button type="submit" className="sb-btn sb-btn-primary" disabled={busy}>
         {busy ? 'Starting…' : 'Run with my watchlist'}
@@ -613,8 +653,10 @@ function ResumeReview({ versionId }: { versionId: string }) {
   if (error) return <ErrorNote message={error} />;
   if (!data) return <p className="sb-muted">Loading resume…</p>;
   const warnings = data.validation.warnings ?? [];
+  const ai = data.validation.ai_rewrite;
   return (
     <div className="cn-stack">
+      {ai && <AiRewriteNote report={ai} />}
       <p className="sb-small">
         <span className={pillClass(data.status)}>{data.status}</span>{' '}
         <span className="sb-muted">
@@ -644,8 +686,13 @@ function ResumeReview({ versionId }: { versionId: string }) {
             <tbody>
               {data.claims.map((c) => (
                 <tr key={c.id}>
-                  <td>{c.text}</td>
-                  <td>{c.kind}</td>
+                  <td>
+                    {c.text}
+                    {c.source_text && (
+                      <span className="sb-muted sb-small"> (from: {c.source_text})</span>
+                    )}
+                  </td>
+                  <td>{c.kind === 'rewrite' ? 'reworded' : c.kind}</td>
                   <td className="cn-mono">{c.evidence_ids.join(', ')}</td>
                 </tr>
               ))}
@@ -653,6 +700,56 @@ function ResumeReview({ versionId }: { versionId: string }) {
           </table>
         </div>
       </details>
+    </div>
+  );
+}
+
+const AI_STATUS_TEXT: Record<AiRewriteReport['status'], string> = {
+  applied: 'AI reworded',
+  unchanged: 'AI kept the wording',
+  skipped: 'AI rewording skipped',
+  failed: 'AI rewording failed',
+};
+
+function AiRewriteNote({ report }: { report: AiRewriteReport }) {
+  const rejected = report.rejected ?? [];
+  const changes = report.changes ?? [];
+  const called = report.status !== 'skipped';
+  const tokens =
+    report.prompt_tokens != null
+      ? ` (${report.prompt_tokens + (report.completion_tokens ?? 0)} tokens)`
+      : '';
+  return (
+    <div className="sb-small" aria-label="AI rewording">
+      <p>
+        <strong>{AI_STATUS_TEXT[report.status]}</strong>
+        {report.status === 'applied' && ` ${report.accepted ?? 0} of ${report.sent ?? 0} bullets`}
+        {rejected.length > 0 && ` · ${rejected.length} rejected by the checks`}
+        {called && report.model && ` · ${report.model}`}
+        {called && ` · ${usd(report.cost_usd)}${tokens}`}
+        {report.reason && <span className="sb-muted"> · {report.reason}</span>}
+      </p>
+      {(changes.length > 0 || rejected.length > 0) && (
+        <details>
+          <summary>What changed</summary>
+          <ul className="cn-list">
+            {changes.map((c) => (
+              <li key={c.claim_id}>
+                <span className="sb-muted">{c.before}</span>
+                <br />
+                {c.after}
+              </li>
+            ))}
+            {rejected.map((r) => (
+              <li key={r.claim_id}>
+                <span className="cn-error">Rejected: {r.text}</span>
+                <br />
+                <span className="sb-muted">{r.problems.join(', ')}</span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
     </div>
   );
 }
@@ -847,6 +944,7 @@ export function CommandCenter() {
       <div className="cn-grid">
         <div className="cn-stack">
           <StartRun
+            status={status.data}
             onStarted={(run) => {
               setSelected(run.id);
               refreshAll();

@@ -62,6 +62,39 @@ describe('CommandCenter', () => {
     expect(screen.getByText('Core: on')).toBeTruthy();
     expect(screen.getByText('AI-enhanced: off')).toBeTruthy();
     expect(screen.queryByText(/Waiting for you/)).toBeNull();
+    const ai = screen.getByRole('checkbox', { name: 'Reword my bullets with AI' });
+    expect((ai as HTMLInputElement).disabled).toBe(true);
+    expect(screen.getByText(/AI rewording is off/)).toBeTruthy();
+  });
+
+  it('shows AI spend and asks for AI rewording only when ticked', async () => {
+    const fetchMock = mockApi({
+      'GET /integrations/status': {
+        ...STATUS,
+        modes: { ...STATUS.modes, ai_enhanced: { available: true, detail: '' } },
+        ai_usage: {
+          run_max_usd: 0.02, daily_max_usd: 0.25, last_24h_usd: 0.0012,
+          last_30d_usd: 0.0012, calls_30d: 2, unpriced_calls_30d: 0, tokens_30d: 1700,
+        },
+      },
+      'GET /agents/runs': { runs: [] },
+      'GET /approvals': { approvals: [] },
+      'GET /career/applications': { applications: [] },
+      'GET /career/job-sources': { sources: [] },
+      'POST /agents/runs': { id: 'r2', status: 'QUEUED' },
+    }); // prettier-ignore
+    render(<CommandCenter />);
+    expect(await screen.findByText(/AI spend \(30 days\): \$0\.0012 · 2 calls/)).toBeTruthy();
+    expect(screen.getByText(/capped at \$0\.02/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Reword my bullets with AI' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Run with my watchlist' }));
+    await waitFor(() => {
+      const call = fetchMock.mock.calls.find(
+        ([u, init]) => String(u).endsWith('/agents/runs') && init?.method === 'POST'
+      );
+      expect(call).toBeTruthy();
+      expect(JSON.parse(String((call![1] as RequestInit).body)).ai_rewrite).toBe(true);
+    });
   });
 
   it('shows a waiting run and approves with the payload hash', async () => {
@@ -138,5 +171,59 @@ describe('CommandCenter', () => {
         note: '',
       });
     });
+  });
+
+  it('shows what the AI reworded and what the checks rejected', async () => {
+    mockApi({
+      'GET /integrations/status': STATUS,
+      'GET /agents/runs': { runs: [] },
+      'GET /career/applications': { applications: [] },
+      'GET /career/job-sources': { sources: [] },
+      'GET /approvals': {
+        approvals: [
+          {
+            id: 'ap1', run_id: 'r1', action: 'approve_application_package',
+            binding: {
+              action: 'approve_application_package', job_id: 'j1', employer: 'Example Robotics',
+              destination: 'https://jobs.example.test/1', resume_version_id: 'rv1',
+              resume_content_hash: 'h', answers: {}, attachments: [],
+            },
+            payload_hash: HASH, status: 'PENDING', expires_at: '2026-12-14T10:00:00',
+            decided_at: null, consumed_at: null, note: null,
+          },
+        ],
+      },
+      'GET /career/resume-versions/rv1': {
+        id: 'rv1', run_id: 'r1', job_id: 'j1', profile_version: 'p', status: 'valid',
+        content: '- Designed APIs for 40 teams\n', content_hash: 'h',
+        claims: [
+          {
+            id: 'c7', kind: 'rewrite', part: 'bullet', section: 'experience',
+            text: '- Designed APIs for 40 teams', source_text: '- Built APIs serving 40 teams',
+            evidence_ids: ['e1'],
+          },
+        ],
+        validation: {
+          valid: true, warnings: [], checks: [],
+          ai_rewrite: {
+            status: 'applied', reason: '', model: 'groq/openai/gpt-oss-20b', sent: 2,
+            accepted: 1, prompt_tokens: 600, completion_tokens: 250, cost_usd: 0.0004,
+            price_known: true,
+            changes: [{ claim_id: 'c7', before: '- Built APIs serving 40 teams', after: '- Designed APIs for 40 teams' }],
+            rejected: [{ claim_id: 'c8', text: 'Migrated 12 services to Kubernetes', problems: ['added_skill:Kubernetes'] }],
+          },
+        },
+        created_at: '2026-12-11T10:00:00',
+      },
+    }); // prettier-ignore
+    render(<CommandCenter />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Review resume' }));
+    const note = await screen.findByLabelText('AI rewording');
+    expect(note.textContent).toContain('AI reworded 1 of 2 bullets');
+    expect(note.textContent).toContain('1 rejected by the checks');
+    expect(note.textContent).toContain('$0.0004 (850 tokens)');
+    expect(note.textContent).toContain('added_skill:Kubernetes');
+    expect(screen.getByText('reworded')).toBeTruthy();
+    expect(screen.getByText(/from: - Built APIs serving 40 teams/)).toBeTruthy();
   });
 });

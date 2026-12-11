@@ -75,10 +75,32 @@ from the current data. A changed payload, a second use or an expired approval (3
 | Mode | Needs | What it adds |
 |---|---|---|
 | Core | nothing | Everything above: deterministic matching and resume preparation |
-| AI-enhanced | a provider key you configure | SkillBridge's optional semantic and rubric scores (existing). AI resume rewriting is planned and must pass the same validator |
+| AI-enhanced | a provider key you configure | SkillBridge's optional semantic and rubric scores (existing), and optional bullet rewording per run (below) |
 | Connected | a watchlist of public boards | Live job discovery |
 
 A missing key or source turns off only that feature. `GET /integrations/status` reports the modes without calling out.
+
+## AI rewording and cost tracking
+
+Off unless a run asks for it (`ai_rewrite: true`, the "Reword my bullets with AI" box) and a chat model is configured
+(the SkillBridge AI settings: `LLM_PROVIDER`/`LLM_MODEL`/`LLM_API_KEY`, or a Groq, NVIDIA or Cloudflare key).
+`app/careernexus/ai_rewrite.py` runs inside `prepare_resume`, after the deterministic draft:
+
+- **What is sent:** experience and project bullets only (at most 24), never the name, contact lines, role headers or the
+  job description. A bullet with an email, phone number or URL is not sent. The prompt marks the bullets as data.
+- **One call per run:** the run's `llm_calls` budget is 1 (a run can set `max_llm_calls: 0`). A `cn_llm_usage` row is
+  written before the call, so a retried task never calls the model a second time.
+- **Caps:** before the call, an upper-bound estimate (prompt length / 3 tokens + 1,500 output tokens, priced from
+  LiteLLM's bundled price list) must fit `CAREERNEXUS_AI_RUN_MAX_USD` (default $0.02), and the spend of the last 24 hours
+  must be under `CAREERNEXUS_AI_DAILY_MAX_USD` (default $0.25). Models LiteLLM has no price for (local servers) are
+  allowed and shown as "price unknown".
+- **Checks:** each reworded bullet must keep every number, name, tool and skill of its original and add none, stay one line,
+  have no placeholder and be at most 1.5× longer (`resume_prep.rewrite_problems`, built on the existing
+  `writing_quality.fact_violations`). A bullet that fails keeps its original text; the reason is recorded. Accepted
+  bullets become `rewrite` claims pointing at the same evidence, and `validate_resume` checks them again.
+- **Failure:** a failed or malformed call keeps the deterministic draft; the run goes on.
+- **Recorded:** tokens and cost per call in `cn_llm_usage`; the report (changes, rejections, model, tokens, cost) in the
+  resume version's `validation.ai_rewrite`; spend for 24 hours and 30 days in `GET /integrations/status` → `ai_usage`.
 
 ## Scheduler
 
@@ -88,5 +110,5 @@ one process fires schedules. Schedules run at most hourly, with `coalesce` and `
 
 ## Not built yet
 
-AI rewriting, cost tracking per model call, Gmail and Calendar, company research, a run graph view, Adzuna,
+AI for other steps (cover letters, answers), Gmail and Calendar, company research, a run graph view, Adzuna,
 merging the three application trackers, and LangGraph. See [IMPLEMENTATION_GAP_ANALYSIS.md](../audit/IMPLEMENTATION_GAP_ANALYSIS.md).

@@ -62,6 +62,19 @@ match table, the event log and the approval card with the resume and its claim m
 the application moved to APPROVED; entering a confirmation reference moved it to SUBMITTED. History:
 DISCOVERED → SHORTLISTED → PREPARING → READY_FOR_REVIEW → APPROVED → SUBMITTED.
 
+## AI rewording and cost tracking (2026-12-11, branch `claude/careernexus-ai-rewrite`)
+
+| Check | Result |
+|---|---|
+| `tests/unit/test_careernexus_ai_rewrite.py` (fake model) | **10 passed**: a faithful rewording is applied; one that adds Kubernetes and changes 30% to 45% is rejected and the original stays; a tampered rewrite claim fails the validator; only bullets are sent (no name, email or role header); one call per run; daily cap, per-run cap and AI off each stop the call before it is made; a failed call keeps the deterministic draft and no key reaches the report; the workflow rewords only when the run asks and respects `max_llm_calls: 0` |
+| `tests/integration/test_careernexus_ai_contract.py` | **1 passed**: through the real LiteLLM path to a respx-mocked Groq endpoint; request has the model, JSON mode and bearer key; recorded tokens 700/300 and cost equal LiteLLM's price for `groq/openai/gpt-oss-20b` |
+| CareerNexus suites together | **44 passed** |
+| Backend suite | **2,104 passed, 7 skipped, 3 failed**: the 2 known container-font PDF tests, and `test_ai_operation_budgets.py::test_deadline_during_claim_retires_committed_owner_before_returning`, a timing test of the upstream AI budget that failed once while the frontend build ran at the same time; it passes alone (59/59), with and without this change |
+| Frontend | lint, typecheck and Swiss guard clean; **1,689 tests** passed (2 new); `npm run build` passes |
+| Browser | Backend + production frontend with a local OpenAI-compatible stub model. Ticking "Reword my bullets with AI" sent `ai_rewrite: true`; the resume review showed "AI reworded 1 of 7 bullets · 1 rejected by the checks · price unknown (850 tokens)", the before/after text and the rejection reasons; the status strip showed "AI spend (30 days): $0.0000 · 1 call (1 unpriced)". No console errors |
+
+Not run: a call to a real paid provider (no key in this environment, and provider hosts are blocked by its proxy).
+
 ## Not verified
 - The scheduler inside a long-running API process (unit tests cover the lease and firing, not hours of uptime).
 - Windows. Everything is standard-library paths and SQLite, but nothing was run on Windows here.

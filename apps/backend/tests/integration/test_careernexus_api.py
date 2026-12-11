@@ -147,6 +147,9 @@ async def test_job_radar_endpoints(client: AsyncClient) -> None:
     assert status["modes"]["core"]["available"] is True
     assert status["modes"]["connected"]["available"] is True
     assert status["submission"]["automated"] is False
+    usage = status["ai_usage"]
+    assert usage["calls_30d"] == 0 and usage["last_24h_usd"] == 0
+    assert usage["run_max_usd"] > 0 and usage["daily_max_usd"] > 0
 
 
 async def test_cancel_resume_and_schedules(client: AsyncClient) -> None:

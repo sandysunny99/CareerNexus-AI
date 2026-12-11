@@ -1,0 +1,14 @@
+Candidate Two
+Data Science Graduate
+c2@example.com
+
+Projects
+Sentiment classifier  Jan 2025 - May 2025
+- Trained a scikit-learn model in Python with 88% accuracy on 20k reviews
+- Built a TensorFlow text model for an NLP course project
+
+Education
+M.Tech in Data Science, 2023 - 2025
+
+Skills
+Python, scikit-learn, TensorFlow, Pandas, SQL, Machine Learning, NLP

@@ -1,0 +1,15 @@
+Senior DevOps Engineer
+Location: Chennai (hybrid). Salary: 30-45 LPA.
+
+Responsibilities
+- Own our AWS infrastructure with Terraform.
+- Run Kubernetes clusters, Helm charts and CI/CD pipelines.
+
+Requirements
+- 6+ years of experience in DevOps or SRE roles
+- Must have Kubernetes, Docker, Terraform and AWS
+- Linux and shell scripting
+- CI/CD with GitHub Actions or Jenkins
+
+Nice to have
+- Go, Security (OWASP)

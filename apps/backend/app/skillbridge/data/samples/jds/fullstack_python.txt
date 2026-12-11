@@ -1,0 +1,14 @@
+Full Stack Developer
+Location: Remote. Salary: 15-24 LPA.
+
+What you'll do
+- Ship features across a FastAPI backend and a React frontend.
+
+Requirements
+- 3+ years of experience
+- Python, FastAPI and PostgreSQL
+- React and JavaScript
+- Docker and Git
+
+Nice to have
+- AWS, Redis, LLMs

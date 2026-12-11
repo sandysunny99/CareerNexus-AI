@@ -1,0 +1,16 @@
+Candidate Six
+Backend Engineer
+c6@example.com
+
+Experience
+Senior Software Engineer, FinServe    Mar 2019 - Present
+- Built Java Spring Boot microservices handling 3M requests a day
+- Designed REST APIs backed by PostgreSQL and Redis
+- Moved event processing to Apache Kafka, cutting lag by 60%
+- Containerised services with Docker and ran them on Kubernetes with Jenkins CI/CD
+
+Education
+B.Tech in Computer Science, 2014 - 2018
+
+Skills
+Java, Spring Boot, PostgreSQL, Kafka, Docker, Kubernetes, Redis, AWS

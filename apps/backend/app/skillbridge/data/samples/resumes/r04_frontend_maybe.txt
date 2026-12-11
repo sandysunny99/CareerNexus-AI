@@ -1,0 +1,14 @@
+Candidate Four
+Web Developer
+c4@example.com
+
+Experience
+Web Developer, Local Agency    Jan 2024 - Present
+- Developed websites with HTML, CSS and JavaScript
+- Added Vue.js widgets to client sites
+
+Education
+B.Sc Computer Science, 2020 - 2023
+
+Skills
+HTML, CSS, JavaScript, Vue.js, React

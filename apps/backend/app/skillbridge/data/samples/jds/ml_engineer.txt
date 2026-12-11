@@ -1,0 +1,15 @@
+Machine Learning Engineer
+Location: Bengaluru (hybrid). Salary: 25-35 LPA.
+
+Responsibilities
+- Build and deploy NLP models to production with Docker and AWS.
+- Own model monitoring with MLflow.
+
+Requirements
+- 3+ years of experience in machine learning
+- Strong Python and SQL
+- Must have experience with PyTorch and Docker
+- Bachelor's degree in Computer Science or related field
+
+Nice to have
+- Kubernetes, Apache Airflow, LLMs

@@ -1,0 +1,21 @@
+{
+  "_comment": "Synthetic demo profile for SkillBridge. The person is made up.",
+  "resume": "r01_ml_strong",
+  "preferences": {
+    "target_roles": ["Machine Learning Engineer", "ML Engineer", "Data Scientist"],
+    "locations": ["Bengaluru", "Hyderabad"],
+    "open_to_remote": true,
+    "open_to_relocation": false,
+    "languages": [{"name": "English", "level": "C1"}, {"name": "Hindi", "level": "native"}],
+    "work_authorization": ["India"],
+    "deal_breakers": ["night shift"],
+    "work_style": ["production", "mentoring", "NLP"],
+    "salary_min": null,
+    "hours_per_week": 8
+  },
+  "applications": [
+    {"company": "Acme AI", "role": "Machine Learning Engineer", "jd": "ml_engineer", "history": ["applied", "interview"]},
+    {"company": "StackWorks", "role": "Full Stack Developer", "jd": "fullstack_python", "history": ["applied"]},
+    {"company": "Datenfluss GmbH", "role": "Data Engineer", "jd": "data_engineer_berlin", "history": []}
+  ]
+}

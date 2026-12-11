@@ -1,0 +1,16 @@
+jd,resume,label
+ml_engineer,r01_ml_strong,2
+ml_engineer,r02_ml_junior,1
+frontend_developer,r03_frontend_strong,2
+frontend_developer,r04_frontend_maybe,1
+frontend_developer,r09_fullstack,1
+junior_data_analyst,r05_analyst,2
+junior_data_analyst,r02_ml_junior,1
+backend_java,r06_java_strong,2
+senior_devops,r08_devops_strong,2
+senior_devops,r06_java_strong,1
+fullstack_python,r09_fullstack,2
+fullstack_python,r01_ml_strong,1
+fullstack_python,r03_frontend_strong,1
+data_engineer_berlin,r01_ml_strong,1
+data_engineer_berlin,r06_java_strong,1

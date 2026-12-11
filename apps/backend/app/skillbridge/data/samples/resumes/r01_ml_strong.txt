@@ -1,0 +1,22 @@
+Candidate One
+Machine Learning Engineer
+c1@example.com
+
+Summary
+Machine Learning Engineer building NLP systems.
+
+Experience
+ML Engineer, Acme Labs    Jan 2021 - Present
+- Built PyTorch NLP models in Python, cutting inference latency by 40%
+- Deployed models with Docker and Kubernetes on AWS
+- Wrote SQL pipelines over 2 TB of event data
+
+Projects
+Search ranker  Mar 2024 - Jun 2024
+- Implemented an Airflow pipeline that retrains the model weekly
+
+Education
+B.Tech in Computer Science, 2016 - 2020
+
+Skills
+Python, SQL, PyTorch, Docker, Kubernetes, AWS, Airflow, NLP, Machine Learning

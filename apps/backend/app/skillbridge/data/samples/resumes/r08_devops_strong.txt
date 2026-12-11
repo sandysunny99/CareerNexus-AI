@@ -1,0 +1,16 @@
+Candidate Eight
+DevOps Engineer
+c8@example.com
+
+Experience
+Lead DevOps Engineer, CloudNine    Jan 2017 - Present
+- Ran 40 Kubernetes clusters on AWS with Helm and Terraform
+- Built GitHub Actions CI/CD pipelines for 120 services
+- Wrote Go and bash tooling for Linux fleet automation
+- Introduced Docker image scanning against OWASP guidance
+
+Education
+B.E. in Electronics, 2012 - 2016
+
+Skills
+Kubernetes, Docker, Terraform, AWS, Helm, Linux, Go, CI/CD, Security

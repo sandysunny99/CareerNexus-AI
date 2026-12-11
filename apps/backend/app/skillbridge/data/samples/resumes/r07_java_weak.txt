@@ -1,0 +1,14 @@
+Candidate Seven
+Software Developer
+c7@example.com
+
+Experience
+Software Developer, ServiceCo    Jul 2023 - Present
+- Maintained a C# desktop application
+- Wrote MySQL queries for reports
+
+Education
+Diploma in Computer Engineering, 2020 - 2023
+
+Skills
+C#, MySQL, Java

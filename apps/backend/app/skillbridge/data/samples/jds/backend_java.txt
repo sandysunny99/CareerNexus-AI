@@ -1,0 +1,15 @@
+Backend Engineer (Java)
+Location: Pune (hybrid). Salary: 18-28 LPA.
+
+Responsibilities
+- Design REST APIs and microservices with Spring Boot.
+- Run services on Kubernetes with CI/CD.
+
+Requirements
+- 4+ years of experience in backend development
+- Must have Java and Spring Boot
+- PostgreSQL, Apache Kafka, Docker
+- Bachelor's degree in Computer Science or equivalent
+
+Nice to have
+- AWS, Redis

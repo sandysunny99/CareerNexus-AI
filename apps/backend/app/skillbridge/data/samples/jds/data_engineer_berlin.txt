@@ -1,0 +1,16 @@
+Data Engineer
+Location: Berlin (on-site). Salary: EUR 65-80k.
+
+Responsibilities
+- Build batch and streaming pipelines with Apache Spark, Kafka and Airflow.
+- Model data in PostgreSQL for analytics teams.
+
+Requirements
+- 3+ years of experience in data engineering
+- Python and SQL
+- Apache Spark and Apache Kafka
+- Fluent German (C1) for working with business teams
+- Must be eligible to work in the EU; no visa sponsorship
+
+Nice to have
+- AWS, Terraform

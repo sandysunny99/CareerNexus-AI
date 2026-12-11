@@ -1,0 +1,13 @@
+Junior Data Analyst
+Location: Hyderabad (on-site). Salary: 6-9 LPA.
+
+Responsibilities
+- Build dashboards in Power BI and answer business questions with SQL.
+
+Requirements
+- SQL and Python (Pandas)
+- Statistics fundamentals
+- Bachelor's degree required
+
+Nice to have
+- Tableau, Apache Spark

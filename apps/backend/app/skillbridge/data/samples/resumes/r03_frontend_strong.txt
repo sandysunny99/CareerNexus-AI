@@ -1,0 +1,19 @@
+Candidate Three
+Frontend Developer
+c3@example.com
+
+Summary
+Frontend Developer focused on accessible React apps.
+
+Experience
+Frontend Developer, Pixel Co    Jun 2021 - Present
+- Built React and TypeScript pages used by 50k users a month
+- Moved the design system to Tailwind CSS, cutting CSS size by 35%
+- Wrote Jest unit tests that raised coverage to 85%
+- Integrated REST APIs and GraphQL endpoints
+
+Education
+B.E. in Information Technology, 2017 - 2021
+
+Skills
+JavaScript, TypeScript, React, Next.js, HTML/CSS, Tailwind CSS, Jest, GraphQL

@@ -1,0 +1,14 @@
+Candidate Five
+Data Analyst
+c5@example.com
+
+Experience
+Data Analyst Intern, RetailMart    Jun 2025 - Present
+- Wrote SQL queries and Pandas notebooks for weekly sales reports
+- Built Power BI dashboards used by 12 store managers
+
+Education
+B.Com with Statistics, 2022 - 2025
+
+Skills
+SQL, Python, Pandas, Power BI, Statistics, Excel

@@ -1,0 +1,15 @@
+Frontend Developer
+Location: Remote (India). Salary: 12-20 LPA.
+
+What you'll do
+- Build accessible web pages in React and TypeScript.
+- Work with designers on our Tailwind CSS design system.
+
+Requirements
+- 2+ years of experience building web apps
+- Strong JavaScript, TypeScript and React
+- HTML/CSS and REST APIs
+- Unit testing with Jest
+
+Nice to have
+- Next.js, GraphQL

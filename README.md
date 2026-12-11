@@ -1,10 +1,35 @@
-# CareerNexus-AI
+# CareerNexus AI
 
-AI tools for a job search: an explainable ATS resume screener (SkillBridge ATS, below) and an n8n job-search agent
-workflow in [`workflows/job-search-agent.n8n.json`](workflows/job-search-agent.n8n.json). The workflow ships with
-placeholders only: add your own Adzuna, Anthropic and Google Sheets credentials inside n8n, never in this repo.
+**Agentic Career Intelligence & Job Search Operating System** — open source, local-first, runs on your own laptop.
 
-API keys go in `apps/backend/.env` (copy `.env.example`), which git ignores.
+Discover · Match · Tailor · Approve · Apply · Track · Grow. The aim is better applications, not more of them:
+every resume change is backed by evidence from your own profile, and nothing is sent anywhere without your approval.
+
+## What works today, and what is planned
+
+| Area | Status |
+|---|---|
+| **SkillBridge ATS**: explainable deterministic score, must-have gate, skill gaps, learning path, recruiter mode, evaluation (NDCG/MRR/P@3) | **Working**, tested (see below) |
+| Profile memory, fit check, application tracker, upskill heatmap (SkillBridge) | **Working**, single user, JSON files |
+| Resume tailoring, cover letters, PDF export, Kanban tracker (from Resume Matcher) | **Working**; LLM features need your own provider key |
+| Optional AI layer: semantic score + evidence-quoting LLM rubric | Implemented; needs keys; not verified in this repo's audit |
+| Job discovery (Greenhouse, Lever, Ashby, Adzuna, manual import) | **Planned** (Milestone C) |
+| Supervisor-led agents (NexusFlow: LangGraph + APScheduler + SQLite), approval queue, audit log, cost tracking | **Planned** (Milestone B) |
+| Gmail / Calendar tracking, company research, interview lab, Agent Command Center UI | **Planned** (Milestones E–G) |
+| n8n job-search workflow | **Legacy reference only**, not configured and not required: [`workflows/legacy/`](workflows/legacy/README.md) |
+
+Audit (2026-12-11): [repository audit](docs/audit/REPOSITORY_AUDIT.md) ·
+[implementation status](docs/audit/IMPLEMENTATION_STATUS.md) · [issues](docs/audit/ISSUES_AND_FIXES.md).
+Architecture: [v2 overview](docs/architecture/ARCHITECTURE_V2.md) · [multi-agent design](docs/architecture/MULTI_AGENT_DESIGN.md) ·
+[agent contracts](docs/architecture/AGENT_CONTRACTS.md) · [data model](docs/architecture/DATA_MODEL.md) ·
+[n8n migration](docs/architecture/N8N_MIGRATION_PLAN.md) · [security & privacy](docs/architecture/SECURITY_AND_PRIVACY.md) ·
+[integrations](docs/architecture/INTEGRATION_CONTRACTS.md).
+Planning: [roadmap](docs/roadmap/IMPLEMENTATION_ROADMAP.md) · [cost & infrastructure](docs/roadmap/COST_AND_INFRASTRUCTURE.md) ·
+[testing](docs/roadmap/TESTING_STRATEGY.md) · [UI/UX blueprint](docs/design/UI_UX_BLUEPRINT.md) ·
+[open-source research](docs/research/OPEN_SOURCE_RESEARCH.md) · [adaptation matrix](docs/research/ADAPTATION_MATRIX.md).
+
+API keys go in `apps/backend/.env` (copy `.env.example`), which git ignores. Never commit resumes or personal data:
+this repository is public.
 
 ---
 

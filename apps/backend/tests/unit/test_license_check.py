@@ -1,4 +1,4 @@
-"""The licence check maps free-text Apache spellings to SPDX, and nothing else."""
+"""The licence check maps a few unambiguous free-text spellings to SPDX, nothing else."""
 
 import importlib.util
 from email.message import Message
@@ -42,6 +42,14 @@ def test_free_text_apache_maps_to_spdx_and_passes(
     assert checker._allowed(lic)
 
 
+@pytest.mark.parametrize("raw", ["3-Clause BSD License", "BSD 3-Clause License"])
+def test_free_text_bsd3_maps_to_spdx_and_passes(checker: ModuleType, raw: str) -> None:
+    # protobuf 7.36.2 (the version in requirements-lock.txt) says "3-Clause BSD License".
+    lic = checker._python_license(FakeDist(License=raw))
+    assert lic == "BSD-3-Clause"
+    assert checker._allowed(lic)
+
+
 def test_other_free_text_is_reported_unchanged(checker: ModuleType) -> None:
     # A licence the map doesn't name stays visible for review, never guessed.
     lic = checker._python_license(FakeDist(License="Apache 2.0 with Commons Clause"))
@@ -49,6 +57,8 @@ def test_other_free_text_is_reported_unchanged(checker: ModuleType) -> None:
     assert not checker._allowed(lic)
     gpl = checker._python_license(FakeDist(License="GPL v3"))
     assert not checker._allowed(gpl)
+    bsd = checker._python_license(FakeDist(License="BSD License"))  # which BSD?
+    assert bsd == "BSD License" and not checker._allowed(bsd)
 
 
 def test_expression_and_classifiers_still_win(checker: ModuleType) -> None:

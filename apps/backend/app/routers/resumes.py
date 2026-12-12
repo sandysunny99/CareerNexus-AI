@@ -1009,6 +1009,36 @@ async def _finish_cancelled_processing(
         logger.exception("Failed to retire cancelled processing for %s", resume_id)
 
 
+async def _create_processing_resume(**fields: Any) -> dict[str, Any]:
+    """Insert an upload's "processing" row; retire it if cancelled after commit.
+
+    The insert can outlast a short operation deadline (slow disk). Without this,
+    a cancellation delivered after the commit but before the claim leaves a row
+    stuck in "processing" with no owner. Shielding the insert lets a cancelled
+    caller still learn the new id and mark that unclaimed row failed.
+    """
+    create = asyncio.create_task(db.create_resume_atomic_master(**fields))
+    try:
+        return await asyncio.shield(create)
+    except asyncio.CancelledError:
+
+        async def retire_created() -> None:
+            try:
+                resume = await create
+            except Exception:
+                return  # Nothing was committed (or the limit refused it).
+            await _retire_processing_attempt(resume["resume_id"], None)
+
+        retirement = asyncio.create_task(retire_created())
+        try:
+            await _await_processing_cleanup(retirement)
+        except TimeoutError:
+            logger.warning("Retirement of a cancelled upload continues")
+        except Exception:
+            logger.exception("Failed to retire a cancelled upload")
+        raise
+
+
 async def _claim_processing(
     resume_id: str, *, allow_ready_at: str | None = None
 ) -> str | None:
@@ -1111,7 +1141,7 @@ async def upload_resume(
     # builder saves overwrite `content` with JSON.
     require_source_size(markdown_content)
     try:
-        resume = await db.create_resume_atomic_master(
+        resume = await _create_processing_resume(
             content=markdown_content,
             content_type="md",
             filename=file.filename,

@@ -97,7 +97,13 @@ Agents move records only along `APPLICATION_TRANSITIONS`. A person may set `USER
 SUBMITTED, INTERVIEWING, OFFER, HIRED, REJECTED, WITHDRAWN) from any status, so mistakes can be corrected; the
 approval flow's own steps can't be set by hand, and SUBMITTED needs a reference unless an earlier entry had one. The
 demo reset removes only demo records. Newer columns are added to an existing database file on open
-(`store.add_missing_columns`). The upstream Kanban (`/tracker`) still has its own table; moving it is the next step.
+(`store.add_missing_columns`). The upstream Kanban (`/tracker`) keeps its own table (DECISIONS #33). Moving it would break upstream guarantees: a
+pasted job and its card are saved in one transaction, the board can run on PostgreSQL, and every tailoring adds an
+"applied" card, which the pipeline must not count as a submission. So the two lists are joined for reading only:
+`GET /api/v1/career/board-cards` returns the Kanban cards (column, company, role, dates; not notes or resume ids), and
+`/agents` lists them under "On the Kanban board". `/tracker` shows a Pipeline band with the shared-store records and a
+link to `/agents`. A job in both lists, matched on company and role with case and spaces folded, is marked "also on
+the Kanban board" and "also in the pipeline". Neither page writes to the other's store.
 
 ## AI rewording and cost tracking
 
@@ -130,4 +136,4 @@ one process fires schedules. Schedules run at most hourly, with `coalesce` and `
 ## Not built yet
 
 AI for other steps (cover letters, answers), Gmail and Calendar, company research, a run graph view, Adzuna,
-moving the Kanban board onto the shared application store, and LangGraph. See [IMPLEMENTATION_GAP_ANALYSIS.md](../audit/IMPLEMENTATION_GAP_ANALYSIS.md).
+and LangGraph. See [IMPLEMENTATION_GAP_ANALYSIS.md](../audit/IMPLEMENTATION_GAP_ANALYSIS.md).

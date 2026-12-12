@@ -1500,6 +1500,30 @@
       "loadFailed": "Não foi possível carregar as candidaturas.",
       "moveFailed": "Não foi possível mover a candidatura.",
       "deleteFailed": "Não foi possível excluir a(s) candidatura(s)."
+    },
+    "pipeline": {
+      "title": "Pipeline",
+      "summary": "Candidaturas de execuções de agentes e do tracker do SkillBridge, guardadas fora deste quadro: {count}",
+      "show": "Mostrar",
+      "hide": "Ocultar",
+      "open": "Abrir Agentes",
+      "alsoOnBoard": "também neste quadro",
+      "untitled": "Cargo sem título",
+      "status": {
+        "DISCOVERED": "descoberta",
+        "SHORTLISTED": "pré-selecionada",
+        "PREPARING": "em preparação",
+        "READY_FOR_REVIEW": "pronta para revisão",
+        "APPROVED": "aprovada",
+        "SUBMITTING": "enviando",
+        "SUBMITTED": "enviada",
+        "SUBMISSION_UNKNOWN": "envio incerto",
+        "INTERVIEWING": "em entrevistas",
+        "OFFER": "oferta",
+        "HIRED": "contratado",
+        "REJECTED": "recusada",
+        "WITHDRAWN": "retirada"
+      }
     }
   },
   "interviewPrep": {

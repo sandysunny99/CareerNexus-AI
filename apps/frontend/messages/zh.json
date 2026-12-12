@@ -1500,6 +1500,30 @@
       "loadFailed": "无法加载申请。",
       "moveFailed": "无法移动该申请。",
       "deleteFailed": "无法删除该申请。"
+    },
+    "pipeline": {
+      "title": "流程",
+      "summary": "来自智能体运行和 SkillBridge 跟踪器的申请（存放在此看板之外）：{count}",
+      "show": "显示",
+      "hide": "隐藏",
+      "open": "打开智能体",
+      "alsoOnBoard": "也在此看板上",
+      "untitled": "未命名职位",
+      "status": {
+        "DISCOVERED": "已发现",
+        "SHORTLISTED": "已入选",
+        "PREPARING": "准备中",
+        "READY_FOR_REVIEW": "待审阅",
+        "APPROVED": "已批准",
+        "SUBMITTING": "提交中",
+        "SUBMITTED": "已提交",
+        "SUBMISSION_UNKNOWN": "提交情况不明",
+        "INTERVIEWING": "面试中",
+        "OFFER": "录用通知",
+        "HIRED": "已入职",
+        "REJECTED": "已拒绝",
+        "WITHDRAWN": "已撤回"
+      }
     }
   },
   "interviewPrep": {

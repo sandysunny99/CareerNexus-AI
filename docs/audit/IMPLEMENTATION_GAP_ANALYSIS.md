@@ -53,4 +53,4 @@ Labels: **Verified** (a test or run on this branch exercised it), **Unverified**
 | LangGraph | Deferred (DECISIONS #23); revisit after the cooldown clears its JSON-library fix |
 | Adzuna and other aggregators | Planned; needs the user's API key and terms review |
 | Gmail / Calendar, company research, interview lab | Planned (Milestones E to G) |
-| One application store instead of three | Two left: SkillBridge and NexusFlow share one store; the upstream Kanban moves next (ISSUE-17) |
+| One application store instead of three | Two stores, one view: SkillBridge and NexusFlow share one store; the upstream Kanban keeps its table and is listed read-only on `/agents`, which in turn shows on `/tracker` (DECISIONS #33) |

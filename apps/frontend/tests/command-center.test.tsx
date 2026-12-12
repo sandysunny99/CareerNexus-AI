@@ -263,4 +263,46 @@ describe('CommandCenter', () => {
     expect(screen.getByText('ready for review')).toBeTruthy();
     expect(screen.getAllByText(/added in the tracker/)).toHaveLength(1);
   });
+
+  it('lists Kanban cards read-only and flags a job that is in both lists', async () => {
+    mockApi({
+      'GET /integrations/status': STATUS,
+      'GET /agents/runs': { runs: [] },
+      'GET /approvals': { approvals: [] },
+      'GET /career/job-sources': { sources: [] },
+      'GET /career/applications': {
+        applications: [
+          {
+            id: 'a1', job_id: 'j1', job_title: 'Backend Engineer', company: 'Example Robotics',
+            resume_version_id: 'rv1', origin: 'nexusflow', status: 'READY_FOR_REVIEW',
+            history: [], created_at: '2026-12-11T10:00:00', updated_at: '2026-12-11T10:00:00',
+          },
+        ],
+      },
+      'GET /career/board-cards': {
+        cards: [
+          {
+            application_id: 'k1', status: 'applied', company: 'example robotics',
+            role: 'Backend  Engineer', applied_at: '2026-12-11T09:00:00',
+            updated_at: '2026-12-11T09:00:00',
+          },
+          {
+            application_id: 'k2', status: 'no_response', company: 'Example Bank',
+            role: 'Analyst', applied_at: null, updated_at: '2026-12-10T09:00:00',
+          },
+        ],
+      },
+    }); // prettier-ignore
+    render(<CommandCenter />);
+    expect(await screen.findByText('On the Kanban board (2)')).toBeTruthy();
+    expect(screen.getByText(/also on the Kanban board/)).toBeTruthy();
+    expect(screen.getAllByText(/also in the pipeline/)).toHaveLength(1);
+    expect(screen.getByText('no response')).toBeTruthy();
+    // A Kanban "applied" column is the person's label, not submission evidence.
+    expect(screen.getByText('applied')).toBeTruthy();
+    expect(screen.queryByText(/submission self-reported/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'tailoring board' }).getAttribute('href')).toBe(
+      '/tracker'
+    );
+  });
 });

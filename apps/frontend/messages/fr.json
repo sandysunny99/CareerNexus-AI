@@ -1500,6 +1500,30 @@
       "loadFailed": "Impossible de charger les candidatures.",
       "moveFailed": "Impossible de déplacer la candidature.",
       "deleteFailed": "Impossible de supprimer la ou les candidatures."
+    },
+    "pipeline": {
+      "title": "Pipeline",
+      "summary": "Candidatures issues des agents et du suivi SkillBridge, gardées hors de ce tableau : {count}",
+      "show": "Afficher",
+      "hide": "Masquer",
+      "open": "Ouvrir Agents",
+      "alsoOnBoard": "aussi sur ce tableau",
+      "untitled": "Poste sans titre",
+      "status": {
+        "DISCOVERED": "découverte",
+        "SHORTLISTED": "présélectionnée",
+        "PREPARING": "en préparation",
+        "READY_FOR_REVIEW": "prête à relire",
+        "APPROVED": "approuvée",
+        "SUBMITTING": "envoi en cours",
+        "SUBMITTED": "envoyée",
+        "SUBMISSION_UNKNOWN": "envoi incertain",
+        "INTERVIEWING": "entretiens",
+        "OFFER": "offre",
+        "HIRED": "embauché",
+        "REJECTED": "refusée",
+        "WITHDRAWN": "retirée"
+      }
     }
   },
   "interviewPrep": {

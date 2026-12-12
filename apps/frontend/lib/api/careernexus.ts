@@ -196,6 +196,25 @@ export interface CareerApplication {
   updated_at: string;
 }
 
+/** A card on the Resume Matcher Kanban board (/tracker), read-only here. */
+export interface BoardCard {
+  application_id: string;
+  /** The Kanban column: saved, applied, no_response, response, interview, accepted, rejected. */
+  status: string;
+  company: string | null;
+  role: string | null;
+  applied_at: string | null;
+  updated_at: string | null;
+}
+
+/** Company and role, case- and space-folded, to spot one job in both lists. */
+export function sameJobKey(company?: string | null, role?: string | null): string | null {
+  const fold = (v?: string | null) => (v ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+  const c = fold(company);
+  const r = fold(role);
+  return c && r ? `${c}|${r}` : null;
+}
+
 export interface IntegrationStatus {
   modes: Record<'core' | 'ai_enhanced' | 'connected', { available: boolean; detail: string }>;
   job_sources: {
@@ -321,6 +340,8 @@ export const listApplications = () =>
   request<{ applications: CareerApplication[] }>('/career/applications').then(
     (r) => r.applications
   );
+export const listBoardCards = () =>
+  request<{ cards: BoardCard[] }>('/career/board-cards').then((r) => r.cards);
 export const recordApplicationStatus = (
   appId: string,
   status: string,

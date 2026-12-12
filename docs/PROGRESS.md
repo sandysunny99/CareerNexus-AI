@@ -133,4 +133,10 @@ Merged ideas from volcengine/OpenViking, AienTech/dossier (both AGPL-3.0, ideas 
 - The SkillBridge tracker reads and writes `cn_applications`, the same table as NexusFlow; both screens show one list.
 - The old `applications.json` is imported once at startup and renamed `.migrated`.
 - Person-made status changes follow `USER_SETTABLE`; tracker "applied" is stored as self-reported. New `HIRED` status.
-- Next: the upstream Kanban board moves onto the same store.
+- Next: the upstream Kanban board moves onto the same store (replaced by the one-view step below).
+
+## 2026-12-11: one view of all applications (branch `claude/careernexus-one-application-view`)
+
+- The Kanban keeps its own table (owner's choice, DECISIONS #33). `/agents` lists its cards read-only, and `/tracker`
+  has a Pipeline band listing the shared-store records, with a link to `/agents`.
+- A job in both lists is marked on each side. A Kanban "applied" column is not counted as a submission.

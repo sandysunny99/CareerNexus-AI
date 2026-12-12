@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator, Iterator
 from pathlib import Path
+from typing import Any
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -182,3 +183,35 @@ async def test_cancel_resume_and_schedules(client: AsyncClient) -> None:
     assert sched.status_code == 200
     listing = (await client.get("/api/v1/schedules")).json()
     assert listing["scheduler_active"] is False and len(listing["schedules"]) == 1
+
+
+async def test_board_cards_list_the_kanban_read_only(
+    client: AsyncClient, isolated_db: Any
+) -> None:
+    """The agents page reads the Kanban cards; the Kanban keeps its own table."""
+    first = await isolated_db.create_application(
+        job_id="job-a", resume_id="resume-a", status="saved",
+        company="Example Shop", role="Platform Engineer", notes="private note",
+    )  # fmt: skip
+    second = await isolated_db.create_application(
+        job_id="job-b", resume_id="resume-b", status="interview",
+        company="Example Cloud", role="SRE",
+    )  # fmt: skip
+    await isolated_db.update_application(first["application_id"], {"notes": "edited"})
+
+    resp = await client.get("/api/v1/career/board-cards")
+    assert resp.status_code == 200
+    cards = resp.json()["cards"]
+    # Most recently changed first; only the fields the list shows.
+    assert [c["application_id"] for c in cards] == [
+        first["application_id"],
+        second["application_id"],
+    ]
+    assert cards[0]["status"] == "saved" and cards[0]["role"] == "Platform Engineer"
+    assert set(cards[0]) == {
+        "application_id", "status", "company", "role", "applied_at", "updated_at",
+    }  # fmt: skip
+    # Reading the board creates nothing in the pipeline and moves no card.
+    pipeline = (await client.get("/api/v1/career/applications")).json()
+    assert pipeline["applications"] == []
+    assert len(await isolated_db.list_applications()) == 2

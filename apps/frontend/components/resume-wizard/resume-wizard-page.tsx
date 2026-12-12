@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from '@phosphor-icons/react';
 import { Alert } from '@/components/ui/alert';
@@ -70,7 +70,10 @@ export function ResumeWizardPage() {
     setDraftStorageUnavailable(!writeResumeWizardDraft(state));
   }, [isLoaded, state]);
 
-  useEffect(() => {
+  // A layout effect, so the reload guard is attached in the same commit that
+  // shows the "draft not saved" warning; a passive effect could run later and
+  // leave a gap where a reload loses the unsaved answers.
+  useLayoutEffect(() => {
     if (!draftStorageUnavailable) return;
     const handleBeforeUnload = (event: BeforeUnloadEvent) => {
       event.preventDefault();

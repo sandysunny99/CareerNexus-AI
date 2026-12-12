@@ -85,6 +85,17 @@ Not run: a call to a real paid provider (no key in this environment, and provide
 | Frontend | lint, typecheck and Swiss guard clean; **1,690 tests** passed (1 new); `npm run build` passes |
 | Browser | Backend started with a synthetic old `applications.json` (2 records): it was imported at startup and renamed. A run on an imported posting reached READY_FOR_REVIEW. The SkillBridge Applications page showed all 3 (the run's card says "From an agent run · ready for review"); setting Example Cloud to "applied" there showed on `/agents` as "submitted" with "imported from the old tracker · submission self-reported". No console errors |
 
+## One view of all applications (2026-12-11, branch `claude/careernexus-one-application-view`)
+
+| Check | Result |
+|---|---|
+| `tests/integration/test_careernexus_api.py::test_board_cards_list_the_kanban_read_only` | passes: cards newest first, only the listed fields (no notes or resume ids), and reading creates no pipeline record and moves no card |
+| `tests/tracker-pipeline-records.test.tsx` (new, 3 tests) | the band stays hidden when the pipeline is empty or can't be read; it lists records read-only with translated statuses, marks a job also on the board, and links to `/agents`; `sameJobKey` folds case and spaces |
+| `tests/command-center.test.tsx` (1 new) | `/agents` lists Kanban cards, marks the job in both lists, and does not label a Kanban "applied" card as a submission |
+| Backend suite | **2,112 passed, 7 skipped, 2 failed** (the 2 known container-font PDF tests) |
+| Frontend | lint, typecheck and Swiss guard clean; **1,694 tests** passed; locale parity holds for the 7 locale files; `npm run build` passes |
+| Browser | Two synthetic Kanban cards added through `POST /api/v1/applications`. `/agents` showed "On the Kanban board (2)" with "also in the pipeline" on Example Robotics, and the pipeline record "also on the Kanban board". `/tracker` showed the Pipeline band with 3 records and its 7 columns unchanged. No console errors |
+
 ## Not verified
 - The scheduler inside a long-running API process (unit tests cover the lease and firing, not hours of uptime).
 - Windows. Everything is standard-library paths and SQLite, but nothing was run on Windows here.

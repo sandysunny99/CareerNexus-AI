@@ -10,9 +10,11 @@
  */
 
 import * as React from 'react';
+import Link from 'next/link';
 import {
   type AiRewriteReport,
   type Approval,
+  type BoardCard,
   type CareerApplication,
   type IntegrationStatus,
   type JobSource,
@@ -30,6 +32,8 @@ import {
   getResumeVersion,
   getRun,
   listApplications,
+  listBoardCards,
+  sameJobKey,
   listApprovals,
   listRuns,
   listSources,
@@ -830,11 +834,21 @@ function ApprovalCard({ approval, onDecided }: { approval: Approval; onDecided: 
 
 function Applications({
   items,
+  boardCards,
   onChanged,
 }: {
   items: CareerApplication[] | null;
+  boardCards: BoardCard[] | null;
   onChanged: () => void;
 }) {
+  const onBoard = React.useMemo(
+    () => new Set((boardCards ?? []).map((c) => sameJobKey(c.company, c.role)).filter(Boolean)),
+    [boardCards]
+  );
+  const inPipeline = React.useMemo(
+    () => new Set((items ?? []).map((a) => sameJobKey(a.company, a.job_title)).filter(Boolean)),
+    [items]
+  );
   const [reference, setReference] = React.useState<Record<string, string>>({});
   const [error, setError] = React.useState<string | null>(null);
   const record = async (app: CareerApplication) => {
@@ -866,6 +880,9 @@ function Applications({
                 {a.history.some((h) => h.status === 'SUBMITTED' && h.evidence?.self_reported) && (
                   <span className="sb-muted sb-small"> · submission self-reported</span>
                 )}
+                {onBoard.has(sameJobKey(a.company, a.job_title)) && (
+                  <span className="sb-muted sb-small"> · also on the Kanban board</span>
+                )}
               </span>
               <span className={pillClass(a.status)}>
                 {a.status.replace(/_/g, ' ').toLowerCase()}
@@ -896,6 +913,32 @@ function Applications({
           </li>
         ))}
       </ul>
+      {boardCards && boardCards.length > 0 && (
+        <>
+          <h3 id="cn-board" className="cn-h3">
+            On the Kanban board ({boardCards.length})
+          </h3>
+          <p className="sb-muted sb-small">
+            Cards from the <Link href="/tracker">tailoring board</Link>, shown here read-only. Their
+            columns are your own labels, and a tailoring adds a card to Applied by itself, so they
+            don&apos;t count as submissions here.
+          </p>
+          <ul className="cn-list" aria-labelledby="cn-board">
+            {boardCards.map((c) => (
+              <li key={c.application_id} className="cn-row">
+                <span>
+                  <strong>{c.role || 'Untitled role'}</strong>
+                  {c.company && <span className="sb-muted sb-small"> · {c.company}</span>}
+                  {inPipeline.has(sameJobKey(c.company, c.role)) && (
+                    <span className="sb-muted sb-small"> · also in the pipeline</span>
+                  )}
+                </span>
+                <span className="sb-pill">{c.status.replace(/_/g, ' ')}</span>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
@@ -913,6 +956,7 @@ export function CommandCenter() {
   const runs = useAsync(listRuns, []);
   const approvals = useAsync(() => listApprovals('pending'), []);
   const applications = useAsync(listApplications, []);
+  const boardCards = useAsync(listBoardCards, []);
   const [selected, setSelected] = React.useState<string | null>(null);
   // Bumped after any action so the open run re-reads its state.
   const [tick, setTick] = React.useState(0);
@@ -976,7 +1020,11 @@ export function CommandCenter() {
               </p>
             </section>
           )}
-          <Applications items={applications.data} onChanged={refreshAll} />
+          <Applications
+            items={applications.data}
+            boardCards={boardCards.data}
+            onChanged={refreshAll}
+          />
         </div>
       </div>
     </div>

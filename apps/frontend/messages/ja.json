@@ -1500,6 +1500,30 @@
       "loadFailed": "応募を読み込めませんでした。",
       "moveFailed": "応募を移動できませんでした。",
       "deleteFailed": "応募を削除できませんでした。"
+    },
+    "pipeline": {
+      "title": "パイプライン",
+      "summary": "エージェント実行と SkillBridge トラッカーの応募（このボードとは別に保存）: {count}",
+      "show": "表示",
+      "hide": "非表示",
+      "open": "エージェントを開く",
+      "alsoOnBoard": "このボードにもあります",
+      "untitled": "職種名なし",
+      "status": {
+        "DISCOVERED": "発見",
+        "SHORTLISTED": "候補",
+        "PREPARING": "準備中",
+        "READY_FOR_REVIEW": "確認待ち",
+        "APPROVED": "承認済み",
+        "SUBMITTING": "送信中",
+        "SUBMITTED": "送信済み",
+        "SUBMISSION_UNKNOWN": "送信状況不明",
+        "INTERVIEWING": "面接中",
+        "OFFER": "内定",
+        "HIRED": "採用",
+        "REJECTED": "不採用",
+        "WITHDRAWN": "辞退"
+      }
     }
   },
   "interviewPrep": {

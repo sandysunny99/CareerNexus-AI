@@ -32,6 +32,23 @@ CLASSIFIER_MAP = {
     "The Unlicense (Unlicense)": "Unlicense",
 }
 
+# Free-text ``License:`` values that name exactly one SPDX licence. Matched
+# case-insensitively after folding spaces; anything else is reported as is.
+FREE_TEXT_MAP = {
+    "apache 2.0": "Apache-2.0",
+    "apache-2.0": "Apache-2.0",
+    "apache license 2.0": "Apache-2.0",
+    "apache license, version 2.0": "Apache-2.0",
+    "apache license version 2.0": "Apache-2.0",
+    "apache software license 2.0": "Apache-2.0",
+}
+
+
+def _free_text_license(raw: str) -> str:
+    """Map a one-line free-text licence to SPDX when it names exactly one."""
+    folded = " ".join(raw.split()).lower()
+    return FREE_TEXT_MAP.get(folded, raw)
+
 
 def _python_license(dist: metadata.Distribution) -> str:
     meta = dist.metadata
@@ -48,7 +65,7 @@ def _python_license(dist: metadata.Distribution) -> str:
         return " OR ".join(mapped)
     raw = (meta.get("License") or "").strip()
     if raw and len(raw) < 60 and "\n" not in raw:
-        return raw
+        return _free_text_license(raw)
     if raw.startswith("MIT License") or "Permission is hereby granted, free of charge" in raw:
         return "MIT"
     return "UNKNOWN"

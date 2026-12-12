@@ -28,6 +28,11 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: "3.14"
+      - name: Supply-chain cooldown
+        # The same 3-day cooldown as requirements-lock.txt. Without it, uv
+        # resolves the newest releases on every run (uv.lock isn't committed),
+        # so a package published hours ago could change what CI tests.
+        run: echo "UV_EXCLUDE_NEWER=$(date -u -d '3 days ago' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - name: Install
         run: uv sync --extra dev
       - name: Lint and format check

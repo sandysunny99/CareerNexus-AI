@@ -523,6 +523,44 @@ async def test_deadline_during_claim_retires_committed_owner_before_returning(
     assert records[0]["processing_status"] == "failed"
 
 
+async def test_deadline_after_insert_before_claim_retires_the_new_row(
+    monkeypatch: pytest.MonkeyPatch,
+    isolated_db: Any,
+) -> None:
+    """A deadline that lands after the row commits must not orphan it as processing.
+
+    On a slow runner the insert itself can outlast the budget: the row is
+    committed, and the cancellation arrives before any claim exists.
+    """
+    create = isolated_db.create_resume_atomic_master
+    claim = AsyncMock(side_effect=AssertionError("Expired upload must not claim"))
+
+    async def slow_create(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        record = await create(*args, **kwargs)
+        await asyncio.sleep(0.1)  # committed; the deadline lands here
+        return record
+
+    await isolated_db.list_resumes()
+    monkeypatch.setattr(settings, "request_timeout_seconds", 0.04)
+    monkeypatch.setattr(isolated_db, "create_resume_atomic_master", slow_create)
+    monkeypatch.setattr(isolated_db, "claim_resume_processing", claim)
+    monkeypatch.setattr(
+        resumes, "parse_document", AsyncMock(return_value="Synthetic resume")
+    )
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        response = await client.post(
+            "/api/v1/resumes/upload",
+            files={"file": ("test.pdf", b"%PDF-1.4 synthetic", "application/pdf")},
+        )
+    assert response.status_code == 504
+    claim.assert_not_awaited()
+    records = await isolated_db.list_resumes()
+    assert len(records) == 1
+    assert records[0]["processing_status"] == "failed"
+
+
 @pytest.mark.parametrize("failure,expected", [("deadline", 504), ("prompt", 422)])
 @pytest.mark.parametrize(
     "boundary",

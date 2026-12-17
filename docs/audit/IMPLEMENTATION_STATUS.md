@@ -11,7 +11,7 @@ Checked 2026-12-11; Phase 2 rows updated the same day on branch `claude/careerne
 |---|---|---|
 | Deterministic ATS score v2 (gate, 8 components, explanation) | Verified | `tests/unit/test_skillbridge.py` (39 pass); evaluation run |
 | JD analyser (required/preferred, constraints, seniority) | Verified | same suite |
-| Skill taxonomy + alias matching | Verified | same suite; taxonomy is small and curated (no O*NET/ESCO) |
+| Skill taxonomy + alias matching | Verified | On 17 Dec 2026, 39 SkillBridge tests and 2 related skill tests passed locally. The curated taxonomy indexes links in both directions and resolves ties by evidence, then name. |
 | Skill-gap, learning path, uplift, adjacent skills | Verified | same suite |
 | Red flags (prompt injection, stuffing, uncorroborated skills) | Verified | same suite; pattern-based only |
 | Recruiter ranking, blind mode, dedup, CSV | Verified | same suite |

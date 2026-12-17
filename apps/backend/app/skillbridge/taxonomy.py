@@ -62,11 +62,23 @@ def load_taxonomy() -> dict[str, Skill]:
             # Longest term first so the reported surface form is the most specific.
             terms=tuple(
                 sorted(
-                    {name.lower(), *(a.lower() for a in aliases)}, key=len, reverse=True
+                    {name.lower(), *(a.lower() for a in aliases)},
+                    key=lambda term: (-len(term), term),
                 )
             ),
         )
     return skills
+
+
+@lru_cache(maxsize=1)
+def related_index() -> dict[str, tuple[str, ...]]:
+    """Index both directions once per taxonomy, including custom links."""
+    links: dict[str, set[str]] = {}
+    for name, skill in load_taxonomy().items():
+        for neighbor in skill.related:
+            links.setdefault(name, set()).add(neighbor)
+            links.setdefault(neighbor, set()).add(name)
+    return {name: tuple(sorted(others)) for name, others in links.items()}
 
 
 def find_skill_terms(text: str) -> dict[str, str]:

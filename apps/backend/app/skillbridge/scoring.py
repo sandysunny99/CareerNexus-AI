@@ -14,7 +14,7 @@ from typing import Any
 from app.services.text_match import keyword_in_text
 from app.skillbridge.jd_analyzer import JDAnalysis
 from app.skillbridge.resume_profile import DATE_RANGE_RE, ResumeProfile, SkillEvidence
-from app.skillbridge.taxonomy import count_skill_mentions, load_taxonomy
+from app.skillbridge.taxonomy import count_skill_mentions, load_taxonomy, related_index
 
 PRIOR_WEIGHTS: dict[str, float] = {
     "req": 0.30,
@@ -114,14 +114,22 @@ def _skill_match(
     ev = profile.skills.get(skill)
     if ev:
         return MATCH_EXACT, ev
-    taxonomy = load_taxonomy()
-    related = set(taxonomy[skill].related) if skill in taxonomy else set()
-    related |= {name for name, s in taxonomy.items() if skill in s.related}
-    best: SkillEvidence | None = None
-    for name in related:
-        cand = profile.skills.get(name)
-        if cand and (best is None or cand.proficiency > best.proficiency):
-            best = cand
+    # Resolve equal proficiency by the evidence already used in coverage.
+    # The index's stable name order breaks remaining ties across processes.
+    candidates = (
+        profile.skills[name]
+        for name in related_index().get(skill, ())
+        if name in profile.skills
+    )
+    best = max(
+        candidates,
+        key=lambda item: (
+            item.proficiency,
+            (EVIDENCE_PRACTICE if item.in_practice else EVIDENCE_LIST_ONLY)
+            * item.recency,
+        ),
+        default=None,
+    )
     return (MATCH_RELATED, best) if best else (0.0, None)
 
 

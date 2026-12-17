@@ -100,10 +100,11 @@ def jd_corpus() -> list[str]:
 def reload() -> None:
     """Clear every cache that depends on datasets, so scoring adapts at once."""
     from app.skillbridge.jd_analyzer import _analyse_cached
-    from app.skillbridge.taxonomy import load_taxonomy
+    from app.skillbridge.taxonomy import load_taxonomy, related_index
 
     load_dataset.cache_clear()
     load_taxonomy.cache_clear()
+    related_index.cache_clear()
     _analyse_cached.cache_clear()
 
 

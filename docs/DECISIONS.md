@@ -111,3 +111,8 @@ The owner asked to analyse three repos and fold their features into one app. Eac
     output tokens bounds their use.
 30. **Licence policy.** A reviewed allowlist (`compliance/license-policy.json`) with per-package exceptions; CI fails on any
     new licence outside it.
+34. **Offer evaluation from career-ops (ideas only).** Each match gets a decision from one score-to-action table on the
+    existing 0-100 scale (Apply 60+, Consider 45+, else Skip), a posting-legitimacy tier and an evidence-confidence
+    tier. A failed gate forces Skip; a suspicious posting forces "Research first" and is never auto-selected. Neither
+    changes the fit score. Posting text is matched after an integrity guard removes invisible characters; lines aimed
+    at an AI tool are quoted, not removed, and make the posting suspicious. See `docs/research/CAREER_OPS_ANALYSIS.md`.

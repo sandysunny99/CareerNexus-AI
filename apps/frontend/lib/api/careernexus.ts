@@ -84,6 +84,14 @@ export interface MatchRow {
   verdict: string;
   eligibility: 'eligible' | 'ineligible' | 'unknown';
   eligibility_reasons: string[];
+  // Offer evaluation (runs from before it was added lack these fields).
+  band?: string;
+  decision?: 'Apply' | 'Consider' | 'Skip' | 'Research first';
+  legitimacy?: 'high_confidence' | 'proceed_with_caution' | 'suspicious';
+  legitimacy_signals?: string[];
+  confidence?: 'high' | 'medium' | 'low';
+  confidence_gaps?: string[];
+  integrity?: 'clean' | 'suspicious';
 }
 
 export interface Approval {

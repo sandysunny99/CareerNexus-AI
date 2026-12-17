@@ -14,7 +14,7 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 
-from app.careernexus import ai_rewrite, approvals, job_sources, jobs
+from app.careernexus import ai_rewrite, approvals, evaluation, job_sources, jobs
 from app.careernexus.applications import advance, advance_through, get_or_create
 from app.careernexus.matching import ELIGIBLE, UNKNOWN, match_posting
 from app.careernexus.models import (
@@ -203,14 +203,38 @@ def verify_dedupe_task(ctx: RunContext) -> dict[str, Any]:
     }
 
 
+def _reposts(s: Any, job: JobPosting, now: Any) -> int:
+    """Other postings with the same company and title seen in the last 90 days."""
+    since = now - evaluation.REPOST_WINDOW
+    rows = s.scalars(
+        select(JobPosting.id).where(
+            JobPosting.company == job.company,
+            JobPosting.title == job.title,
+            JobPosting.id != job.id,
+            JobPosting.fetched_at >= since,
+        )
+    ).all()
+    return len(rows)
+
+
 def match_task(ctx: RunContext) -> dict[str, Any]:
     profile = _profile(ctx)
+    now = utcnow()
     rows: list[dict[str, Any]] = []
     with ctx.store.session() as s:
         for jid in ctx.results["verify_dedupe"]["candidates"]:
             job = s.get(JobPosting, jid)
-            m = match_posting(job.title, job.company, job.location, job.description,
+            # Postings are third-party text: match on the guarded copy.
+            guard = evaluation.guard_text(job.description)
+            m = match_posting(job.title, job.company, job.location, guard["clean"],
                               profile.text, profile.preferences)  # fmt: skip
+            ev = evaluation.evaluate_offer(
+                m, title=job.title, description=guard["clean"], provider=job.provider,
+                verification=job.verification, posted_at=job.posted_at,
+                prefs=profile.preferences, now=now, reposts_90d=_reposts(s, job, now),
+                guard=guard,
+            )  # fmt: skip
+            m["evaluation"] = ev
             s.add(JobMatch(run_id=ctx.run_id, job_id=jid, profile_version=profile.version,
                            ats_score=m["ats_score"], fit_score=m["fit_score"],
                            verdict=m["verdict"], eligibility=m["eligibility"], details=m))  # fmt: skip
@@ -218,7 +242,15 @@ def match_task(ctx: RunContext) -> dict[str, Any]:
                          "verification": job.verification, "ats_score": m["ats_score"],
                          "fit_score": m["fit_score"], "verdict": m["verdict"],
                          "eligibility": m["eligibility"],
-                         "eligibility_reasons": m["eligibility_reasons"]})  # fmt: skip
+                         "eligibility_reasons": m["eligibility_reasons"],
+                         "band": ev["band"]["label"], "decision": ev["decision"],
+                         "legitimacy": ev["legitimacy"]["tier"],
+                         "legitimacy_signals": [x["signal"] + ": " + x["note"]
+                                                for x in ev["legitimacy"]["signals"]
+                                                if x["concern"] == "yes"],
+                         "confidence": ev["confidence"]["tier"],
+                         "confidence_gaps": ev["confidence"]["gaps"],
+                         "integrity": ev["integrity"]["verdict"]})  # fmt: skip
     rows.sort(key=lambda r: (-r["fit_score"], -r["ats_score"]))
     return {
         "matches": rows,
@@ -227,6 +259,9 @@ def match_task(ctx: RunContext) -> dict[str, Any]:
             "eligible": sum(r["eligibility"] == ELIGIBLE for r in rows),
             "unknown": sum(r["eligibility"] == UNKNOWN for r in rows),
             "ineligible": sum(r["eligibility"] == "ineligible" for r in rows),
+            "research_first": sum(
+                r["decision"] == evaluation.RESEARCH_FIRST for r in rows
+            ),
         },
     }
 
@@ -247,6 +282,8 @@ def select_task(ctx: RunContext) -> dict[str, Any]:
         m for m in ctx.results["match"]["matches"]
         if m["eligibility"] in allowed and m["fit_score"] >= min_fit
         and m["job_id"] not in in_progress
+        # A suspicious posting is never picked automatically: research it first.
+        and m.get("decision") != evaluation.RESEARCH_FIRST
     ]  # fmt: skip
     skipped = [
         {"job_id": m["job_id"], "status": in_progress[m["job_id"]]}
@@ -256,6 +293,9 @@ def select_task(ctx: RunContext) -> dict[str, Any]:
         reason = "No eligible job reached the minimum fit score."
         if skipped:
             reason += f" {len(skipped)} job(s) skipped: already in review or applied."
+        held = ctx.results["match"]["summary"].get("research_first", 0)
+        if held:
+            reason += f" {held} job(s) held for research: the posting looks suspicious."
         return {"selected": None, "reason": reason, "already_in_progress": skipped,
                 "summary": {"selected": None}}  # fmt: skip
     pick = picks[0]

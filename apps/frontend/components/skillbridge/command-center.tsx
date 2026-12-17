@@ -75,6 +75,24 @@ function pillClass(status: string): string {
   return 'sb-pill sb-pill-accent';
 }
 
+const LEGITIMACY_LABEL: Record<string, string> = {
+  high_confidence: 'Looks real',
+  proceed_with_caution: 'Check first',
+  suspicious: 'Suspicious',
+};
+
+function decisionClass(decision: string | undefined): string {
+  if (decision === 'Apply') return 'sb-pill sb-pill-good';
+  if (decision === 'Skip' || decision === 'Research first') return 'sb-pill sb-pill-bad';
+  return 'sb-pill sb-pill-warn';
+}
+
+function legitimacyClass(tier: string): string {
+  if (tier === 'high_confidence') return 'sb-pill sb-pill-good';
+  if (tier === 'suspicious') return 'sb-pill sb-pill-bad';
+  return 'sb-pill sb-pill-warn';
+}
+
 function usd(value: number | null | undefined): string {
   if (value === null || value === undefined) return 'price unknown';
   return `$${value < 0.01 ? value.toFixed(4) : value.toFixed(2)}`;
@@ -608,6 +626,9 @@ function RunDetailView({
                   <th scope="col">Fit</th>
                   <th scope="col">Internal match score</th>
                   <th scope="col">Eligibility</th>
+                  <th scope="col">Decision</th>
+                  <th scope="col">Posting</th>
+                  <th scope="col">Evidence</th>
                 </tr>
               </thead>
               <tbody>
@@ -626,6 +647,42 @@ function RunDetailView({
                       >
                         {m.eligibility}
                       </span>
+                    </td>
+                    <td>
+                      {m.decision ? (
+                        <span
+                          className={decisionClass(m.decision)}
+                          title={m.band ? `Score band: ${m.band}` : undefined}
+                        >
+                          {m.decision}
+                        </span>
+                      ) : (
+                        <span className="sb-muted">-</span>
+                      )}
+                    </td>
+                    <td>
+                      {m.legitimacy ? (
+                        <span
+                          className={legitimacyClass(m.legitimacy)}
+                          title={(m.legitimacy_signals ?? []).join('\n') || 'No concerns'}
+                        >
+                          {LEGITIMACY_LABEL[m.legitimacy] ?? m.legitimacy}
+                        </span>
+                      ) : (
+                        <span className="sb-muted">-</span>
+                      )}
+                      {m.integrity === 'suspicious' && (
+                        <div className="sb-small">Text aimed at AI tools found</div>
+                      )}
+                    </td>
+                    <td>
+                      {m.confidence ? (
+                        <span title={(m.confidence_gaps ?? []).join('\n') || 'Nothing missing'}>
+                          {m.confidence}
+                        </span>
+                      ) : (
+                        <span className="sb-muted">-</span>
+                      )}
                     </td>
                   </tr>
                 ))}

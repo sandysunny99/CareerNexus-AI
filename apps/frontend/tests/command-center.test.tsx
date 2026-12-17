@@ -129,6 +129,18 @@ describe('CommandCenter', () => {
                   job_id: 'j1', title: 'Backend Engineer', company: 'Example Robotics',
                   verification: 'verified', ats_score: 89.7, fit_score: 69.7,
                   verdict: 'Good fit', eligibility: 'eligible', eligibility_reasons: [],
+                  band: 'Apply', decision: 'Apply', legitimacy: 'high_confidence',
+                  legitimacy_signals: [], confidence: 'medium',
+                  confidence_gaps: ['career: Seniority only; no target roles set.'],
+                  integrity: 'clean',
+                },
+                {
+                  job_id: 'j2', title: 'Data Engineer', company: 'Example Cloud',
+                  verification: 'verified', ats_score: 80, fit_score: 72.5,
+                  verdict: 'Good fit', eligibility: 'eligible', eligibility_reasons: [],
+                  band: 'Apply', decision: 'Research first', legitimacy: 'suspicious',
+                  legitimacy_signals: ['integrity: instructions aimed at an AI tool'],
+                  confidence: 'high', confidence_gaps: [], integrity: 'suspicious',
                 },
               ],
             },
@@ -159,6 +171,12 @@ describe('CommandCenter', () => {
     expect(await screen.findByText('Waiting for you (1)')).toBeTruthy();
     expect(await screen.findByText('Backend Engineer')).toBeTruthy();
     expect(screen.getByText('69.7')).toBeTruthy();
+    expect(screen.getByText('Apply').getAttribute('title')).toBe('Score band: Apply');
+    expect(screen.getByText('Looks real')).toBeTruthy();
+    expect(screen.getByText('Research first')).toBeTruthy();
+    expect(screen.getByText('Suspicious').getAttribute('title')).toContain('aimed at an AI');
+    expect(screen.getByText('Text aimed at AI tools found')).toBeTruthy();
+    expect(screen.getByText('medium').getAttribute('title')).toContain('no target roles');
     fireEvent.click(screen.getByRole('button', { name: 'Approve' }));
     await waitFor(() => {
       const call = fetchMock.mock.calls.find(([u]) =>

@@ -35,6 +35,7 @@ The ideas below were re-implemented from scratch. No code was copied from them.
 - volcengine/OpenViking @ `38a083c8` (AGPL-3.0): context tree with URIs, L0/L1/L2 layers and scoped search → `profile_memory.py`. Ideas only.
 - AienTech/dossier @ `6773f488` (AGPL-3.0): one profile driving every application, strength meter, tracker and funnel, export/delete all. Ideas only.
 - ai-job-search-dev/ai-job-search @ `e9ab29dc` (MIT, © 2026 Mads Lorentzen): eligibility/language gates, five-dimension fit weights and verdict thresholds, posting dedup key, follow-ups, outcome calibration, upskill heatmap → `fit.py`, `applications.py`. Re-implemented in Python; no source files copied.
+- career-ops-hq/career-ops @ `1f2d03d8` (MIT, © 2026 Santiago Fernández de Valderrama): score-to-action table, posting-legitimacy tiers, evidence confidence, posting integrity guard → `app/careernexus/evaluation.py`. Re-implemented in Python; no source files copied.
 
 ## CareerNexus AI additions (2026-12-11)
 - `workflows/legacy/job-search-agent.n8n.json`: an n8n community template credited in its own sticky note to
